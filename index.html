@@ -201,7 +201,7 @@ body.viewer .nav{ justify-content:center; gap:10px; }
 body.viewer .nb{ flex:0 0 auto; min-width:96px; }
 .nl{ white-space:nowrap; }
 body.viewer .organizer-only{ display:none !important; }
-body.viewer .prow{ cursor:default; }
+body.viewer .prow{ cursor:pointer; }
 </style>
 </head>
 <body>
@@ -1081,7 +1081,7 @@ function profileStats(name){
     g+=gc;a+=ac;
     if(gc>0){curStreak++;bestStreak=Math.max(bestStreak,curStreak);}else{curStreak=0;}
     if(m.mvpAtk===name)mvpAtk++; if(m.mvpMid===name)mvpMid++; if(m.mvpDef===name)mvpDef++;
-    if(conceded<=3){lowConc++; if(won)tightWins++;}
+    if(conceded<=5){lowConc++; if(won)tightWins++;}
   });
   const winPct=apps?Math.round(wins/apps*100):0;
   return {g,a,apps,wins,draws,winPct,mvpAtk,mvpMid,mvpDef,lowConc,tightWins,bestStreak};
@@ -1135,7 +1135,7 @@ function renderProfile(name){
     const apg=st.apps?(st.a/st.apps).toFixed(1):'0';
     pm=mcell(apg,'Assists / game','')+mcell(mvpTotal,'MVP awards',mvpSub)+mcell(st.g+st.a,'Goal+assist','')+mcell(st.apps,'Games','');
   } else {
-    pm=mcell(mvpTotal,'MVP awards',mvpSub)+mcell(st.lowConc,'Low-conceded',' \u22643 against')+mcell(st.apps,'Games','');
+    pm=mcell(mvpTotal,'MVP awards',mvpSub)+mcell(st.lowConc,'Low-conceded',' \u22645 against')+mcell(st.apps,'Games','');
   }
   h+='<div class="card"><div class="ch"><span class="dot"></span>'+(p.pos==='FWD'?'Forward':p.pos==='MID'?'Midfield':'Defender')+' metrics <span class="right">'+scopeLabel.toLowerCase()+'</span></div><div style="display:flex;flex-wrap:wrap;gap:16px 10px;">'+pm+'</div></div>';
 
@@ -1733,10 +1733,10 @@ function renderPl(){
   // LOW-CONCEDED (defensive board)
   {
     const lc={};players.forEach(p=>lc[p.name]=0);
-    gms.forEach(m=>{const cA=m.sb,cB=m.sa;(m.teamA||[]).forEach(n=>{if(lc[n]!==undefined&&cA<=3)lc[n]++;});(m.teamB||[]).forEach(n=>{if(lc[n]!==undefined&&cB<=3)lc[n]++;});});
+    gms.forEach(m=>{const cA=m.sb,cB=m.sa;(m.teamA||[]).forEach(n=>{if(lc[n]!==undefined&&cA<=5)lc[n]++;});(m.teamB||[]).forEach(n=>{if(lc[n]!==undefined&&cB<=5)lc[n]++;});});
     const ed=Object.entries(lc).filter(([n,v])=>v>0&&s.apps[n]>=3).sort((a,b)=>b[1]-a[1]);
-    if(!ed.length)h+=emptyCard('Low-conceded games','Games your team conceded \u22643 \u00b7 needs 3+ appearances','\u22643 conceded');
-    else{const mx2=ed[0][1];const rows2=ed.map(([n,v],i)=>row(i+1,n,v/mx2*100,'#5ad1c4',v+' <span class="pergame">('+Math.round(100*v/s.apps[n])+'%)</span>'));h+=lbCard('Low-conceded games',rows2,'team conceded \u22643');}
+    if(!ed.length)h+=emptyCard('Low-conceded games','Games your team conceded \u22645 \u00b7 needs 3+ appearances','\u22645 conceded');
+    else{const mx2=ed[0][1];const rows2=ed.map(([n,v],i)=>row(i+1,n,v/mx2*100,'#5ad1c4',v+' <span class="pergame">('+Math.round(100*v/s.apps[n])+'%)</span>'));h+=lbCard('Low-conceded games',rows2,'team conceded \u22645');}
   }
   el.innerHTML=h;
 }
@@ -1867,6 +1867,7 @@ function renderH2H(){
 
 
 // ===== MVP RACE =====
+function toggleOlderHonours(){var el=document.getElementById('honours-older'),btn=document.getElementById('honours-tgl');if(!el)return;var open=el.style.display!=='none';el.style.display=open?'none':'block';if(btn)btn.textContent=open?'Past seasons \u25be':'Hide past \u25b4';}
 function renderCareer(){
   const el=document.getElementById('stat-career');if(!el)return;
   const s=computeStats();
@@ -1875,14 +1876,24 @@ function renderCareer(){
   function rw(rank,name,barW,color,valHtml){return '<div class="lbrow"><span class="rank">'+rank+'</span><span class="nm">'+name+'</span><div class="trk"><div class="fil" style="width:'+barW+'%;background:'+color+';"></div></div><span class="val" style="color:'+color+'">'+valHtml+'</span></div>';}
   function board(map,color,tag,title,suffix){const e=Object.entries(map).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,10);if(!e.length)return '';const mx=e[0][1];return lbC(title,e.map(([n,v],i)=>rw(i+1,n,v/mx*100,color,v+(suffix||''))),tag);}
   const sa=seasonAwards();
-  h+='<div class="card"><div class="ch"><span class="dot"></span>Honours <button class="medal-info" onclick="openMedalGuide()">?</button><span class="right">season awards</span></div>';
-  if(!sa.length)h+='<div class="empty">No completed seasons yet</div>';
-  else sa.slice().reverse().forEach((se,si)=>{
-    h+='<div style="'+(si>0?'border-top:.5px solid var(--line2);padding-top:9px;':'')+'margin-top:'+(si>0?'9px':'2px')+';"><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px;">'+se.season+(se.range?' \u00b7 '+se.range:'')+'</div>';
-    let any=false;HONOUR_KEYS.forEach(k=>{const aw=se.awards&&se.awards[k];if(!aw||!aw.who)return;any=true;h+='<div style="display:flex;align-items:center;gap:9px;padding:4px 0;font-size:12px;"><span style="font-size:16px;flex-shrink:0;">'+MEDALS[k].e+'</span><span style="flex:1;color:var(--txt2);">'+MEDALS[k].t+'</span><span style="font-weight:700;color:var(--lime);">'+aw.who+'</span>'+(aw.note?'<span style="color:var(--txt3);font-size:10px;min-width:52px;text-align:right;">'+aw.note+'</span>':'')+'</div>';});
-    if(!any)h+='<div style="font-size:11px;color:var(--txt3);">No awards recorded.</div>';
-    h+='</div>';
-  });
+  const revH=sa.slice().reverse();
+  function honourRows(se){
+    let r='',any=false;
+    HONOUR_KEYS.forEach(k=>{const aw=se.awards&&se.awards[k];if(!aw||!aw.who)return;any=true;
+      r+='<div style="display:flex;align-items:center;gap:9px;padding:4px 0;font-size:12px;"><span style="font-size:16px;flex-shrink:0;">'+MEDALS[k].e+'</span><span style="flex:1;color:var(--txt2);">'+MEDALS[k].t+'</span>'+(aw.note?'<span style="color:var(--txt3);font-size:10px;">'+aw.note+'</span>':'')+'<span style="font-weight:700;color:var(--lime);min-width:64px;text-align:right;">'+aw.who+'</span></div>';});
+    return any?r:'<div style="font-size:11px;color:var(--txt3);">No awards recorded.</div>';
+  }
+  function honourBlock(se,first){
+    return '<div style="'+(!first?'border-top:.5px solid var(--line2);padding-top:9px;':'')+'margin-top:'+(!first?'9px':'2px')+';"><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px;">'+se.season+(se.range?' \u00b7 '+se.range:'')+'</div>'+honourRows(se)+'</div>';
+  }
+  h+='<div class="card"><div class="ch"><span class="dot"></span>Honours <button class="medal-info" onclick="openMedalGuide()">?</button>';
+  h+=(revH.length>1)?'<button onclick="toggleOlderHonours()" id="honours-tgl" style="margin-left:auto;background:none;border:none;color:var(--lime);cursor:pointer;font-size:11px;padding:0;font-weight:600;">Past seasons \u25be</button>':'<span class="right">season awards</span>';
+  h+='</div>';
+  if(!revH.length)h+='<div class="empty">No completed seasons yet</div>';
+  else{
+    h+=honourBlock(revH[0],true);
+    if(revH.length>1){h+='<div id="honours-older" style="display:none;">';revH.slice(1).forEach(se=>{h+=honourBlock(se,false);});h+='</div>';}
+  }
   h+='</div>';
   h+=board(s.goal,'var(--lime)','all seasons','Goals','');
   h+=board(s.assist,'var(--amber)','all seasons','Assists','');
@@ -2034,7 +2045,7 @@ function deleteMatch(idx){
 
 function publishData(){
   const meta={published:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
-  const blob=JSON.stringify({players,games,cons,sessions,vibeTags,avail:[...avail],_meta:meta,v:5},null,2);
+  const blob=JSON.stringify({players,games,cons,sessions,vibeTags,avail:[...avail],career:CAREER,careerAwards:CAREER_AWARDS,careerSeasons:CAREER_SEASONS,seasonNum,_meta:meta,v:5},null,2);
   function fb(b){const t=document.createElement('textarea');t.value=b;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Publish data copied \u2014 paste into data.json');}catch(e){toast('Copy failed');}t.remove();}
   if(navigator.clipboard)navigator.clipboard.writeText(blob).then(()=>toast('Publish data copied \u2014 paste into data.json')).catch(()=>fb(blob));else fb(blob);
 }
@@ -2057,6 +2068,10 @@ function applyLoadedData(d){
   if(d.sessions)sessions=d.sessions;
   if(d.vibeTags)vibeTags=d.vibeTags;
   if(d.avail)avail=new Set(d.avail);
+  if(d.career)CAREER=d.career;
+  if(d.careerAwards)CAREER_AWARDS=d.careerAwards;
+  if(d.careerSeasons)CAREER_SEASONS=d.careerSeasons;
+  if(d.seasonNum)seasonNum=d.seasonNum;
   recomputeAllRatings();
 }
 function viewerError(msg){
