@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Squad FC">
@@ -21,8 +21,8 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--txt);font-family:'Inter Tight',system-ui,sans-serif;}
-.app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
-.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 15px 28px;min-height:0;}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;}
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 15px 24px;min-height:0;}
 .screen.on{display:block;animation:fade .25s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
 .hdr{margin-bottom:18px;}
@@ -50,7 +50,7 @@ textarea{resize:vertical;min-height:70px;}
 .chip{padding:9px 6px;border-radius:var(--rs);font-size:12px;font-weight:500;text-align:center;cursor:pointer;border:0.5px solid var(--line2);background:var(--ink);color:var(--txt2);transition:all .12s;user-select:none;}
 .chip.sel{background:rgba(182,255,61,.13);border-color:var(--lime2);color:var(--lime);}
 .chip.selR{background:rgba(255,93,93,.12);border-color:var(--red);color:var(--red);}
-.nav{display:flex;background:var(--ink2);border-top:0.5px solid var(--line);padding:10px 0 max(10px, env(safe-area-inset-bottom));flex-shrink:0;}
+.nav{display:flex;background:var(--ink2);border-top:0.5px solid var(--line);padding:7px 0 calc(7px + env(safe-area-inset-bottom,0px));flex-shrink:0;}
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--txt3);padding:5px 0;}
 .nb.on{color:var(--lime);}
 .nb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
@@ -67,6 +67,13 @@ textarea{resize:vertical;min-height:70px;}
 .abil{font-family:'Anton',sans-serif;font-size:17px;color:var(--lime);min-width:32px;text-align:center;}
 .formbadge{font-size:10px;padding:2px 6px;border-radius:4px;min-width:30px;text-align:center;font-weight:600;}
 .sparkwrap{min-width:50px;display:flex;justify-content:center;align-items:center;}
+.tpill{font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;min-width:28px;text-align:center;letter-spacing:.02em;}
+.tpill.t1{background:rgba(255,210,61,.16);color:#ffd23d;border:.5px solid rgba(255,210,61,.4);}
+.tpill.t2{background:rgba(182,255,61,.14);color:var(--lime);border:.5px solid rgba(182,255,61,.35);}
+.tpill.t3{background:rgba(255,255,255,.06);color:var(--txt2);border:.5px solid var(--line2);}
+.tpill.t4{background:rgba(255,255,255,.035);color:var(--txt3);border:.5px solid var(--line2);}
+.ratecell{display:flex;flex-direction:column;align-items:center;min-width:42px;line-height:1.05;}
+.ratecell .peak{font-size:8.5px;color:var(--txt3);}
 .spark-empty{font-size:11px;color:var(--txt3);}
 .sortopt{padding:8px 12px;font-size:12.5px;color:var(--txt);border-radius:7px;cursor:pointer;}
 .sortopt:hover,.sortopt.on{background:rgba(182,255,61,.12);color:var(--lime);}
@@ -131,8 +138,8 @@ textarea{resize:vertical;min-height:70px;}
 .cnt{font-size:12px;color:var(--txt2);margin-bottom:9px;}
 .cnt b{color:var(--lime);}
 .empty{text-align:center;padding:30px 0;color:var(--txt3);font-size:12.5px;}
-.toast{position:fixed;top:0;left:50%;transform:translateX(-50%) translateY(-150%);background:var(--lime);color:var(--ink);font-size:13px;font-weight:600;padding:11px 20px;border-radius:22px;z-index:999;transition:transform .3s ease;pointer-events:none;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4);}
-.toast.show{transform:translateX(-50%) translateY(calc(env(safe-area-inset-top,0px) + 14px));}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-90px);background:var(--lime);color:var(--ink);font-size:13px;font-weight:600;padding:11px 20px;border-radius:22px;z-index:999;transition:transform .3s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4);}
+.toast.show{transform:translateX(-50%) translateY(0);}
 .split-meta{font-size:11px;color:var(--txt3);text-align:center;margin-bottom:9px;}
 .row2{display:flex;gap:8px;}
 .divr{border:none;border-top:0.5px solid var(--line2);margin:13px 0;}
@@ -187,16 +194,14 @@ textarea{resize:vertical;min-height:70px;}
 /* ===== VIEWER MODE ===== */
 body.viewer .nb:nth-child(1),  /* Plan */
 body.viewer .nb:nth-child(2),  /* Log */
-body.viewer .nb:nth-child(4),  /* Squad */
 body.viewer .nb:nth-child(5){ display:none; } /* Settings */
-/* Viewer: only Stats remains. Center it. */
+/* Viewer: only 2 tabs remain. Don't stretch them to half-screen each; center at natural size. */
 body.viewer .nav{ justify-content:center; gap:10px; }
 body.viewer .nb{ flex:0 0 auto; min-width:96px; }
 .nl{ white-space:nowrap; }
 body.viewer .organizer-only{ display:none !important; }
 body.viewer .prow{ cursor:default; }
 </style>
-<script data-goatcounter="https://abhijeetarya.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -230,16 +235,6 @@ body.viewer .prow{ cursor:default; }
     Send them your app URL with <b>?view=1</b> on the end. They get read-only stats, no editing.
   </div>
   <button class="btn btn-ghost btn-full" style="margin-top:14px;" onclick="closeM('m-publish-help')">Got it</button>
-</div></div>
-
-<!-- RESTORE MODAL -->
-<div class="ov" id="m-restore"><div class="sheet">
-  <div class="shandle"></div>
-  <div class="stitle">Restore your data?</div>
-  <div style="font-size:13px;line-height:1.6;color:var(--txt);margin-bottom:6px;">This device has no saved data, but a published backup was found on GitHub:</div>
-  <div id="restore-info" style="font-size:12px;color:var(--lime);font-weight:600;margin-bottom:14px;"></div>
-  <div style="font-size:11.5px;color:var(--txt2);line-height:1.5;margin-bottom:16px;">Restoring loads your published match history and players onto this device so you can keep editing. Your local edits (none yet) won\u2019t be affected.</div>
-  <div class="row2"><button class="btn btn-ghost" style="flex:1;" onclick="closeM('m-restore')">Start fresh</button><button class="btn btn-lime" style="flex:1;" onclick="doRestore()">Restore backup</button></div>
 </div></div>
 
 <!-- GOAL PICKER MODAL -->
@@ -329,11 +324,6 @@ body.viewer .prow{ cursor:default; }
     <div class="cnt">Selected <b id="cnt-sel">0</b> &middot; <span id="cnt-need"></span></div>
     <div class="grid" id="avail-grid"></div>
   </div>
-  <div class="card"><div class="ch"><span class="dot"></span>Guest players <span class="right">temporary fill-ins</span></div>
-    <div style="font-size:11px;color:var(--txt3);margin-bottom:10px;line-height:1.5;">Add outside players for this match only. They help balance teams and let you log goals/assists accurately, but are never added to the squad or counted in any player stats.</div>
-    <div id="guest-list"></div>
-    <button class="mini-btn" onclick="addGuest()" style="margin-top:4px;">+ Add guest</button>
-  </div>
   <div class="card"><div class="ch"><span class="dot"></span>Active constraints</div><div id="plan-cons"></div></div>
   <div class="split-meta" id="split-meta"></div>
   <button class="btn btn-lime btn-full" onclick="doSplit()" style="margin-bottom:10px;">&#9889; Generate split</button>
@@ -364,7 +354,7 @@ body.viewer .prow{ cursor:default; }
       </div>
     </div>
   </div>
-  <div style="display:flex;gap:9px;font-size:9.5px;color:var(--txt3);margin-bottom:8px;padding:0 4px;align-items:center;"><span style="flex:1;">PLAYER</span><span style="min-width:32px;text-align:center;">ABIL</span><span style="min-width:30px;text-align:center;">FORM</span><span style="min-width:50px;text-align:center;">TREND</span></div>
+  <div style="display:flex;gap:9px;font-size:9.5px;color:var(--txt3);margin-bottom:8px;padding:0 4px;align-items:center;"><span style="flex:1;">PLAYER</span><span style="min-width:28px;text-align:center;">TIER</span><span style="min-width:42px;text-align:center;">RATING</span><span style="min-width:50px;text-align:center;">TREND</span></div>
   <div class="card"><div id="squad-list"></div></div>
   <div style="font-size:11px;color:var(--txt3);text-align:center;padding:0 10px;line-height:1.6;"><b style="color:var(--lime);">Ability</b> is the engine number (0-95). <b style="color:var(--lime);">Form</b> is recent momentum. Emojis are PlayStyle badges earned from performance.</div>
 </div>
@@ -416,7 +406,7 @@ body.viewer .prow{ cursor:default; }
 <div class="screen" id="s-stats">
   <div class="hdr"><div class="kick">Stat<span class="thin">Lab</span></div><div class="sub" id="stats-sub">Performance over time</div></div>
   <div class="seg"><div class="segb on" id="tr-all" onclick="setTimeRange('all')">All-time</div><div class="segb" id="tr-l10" onclick="setTimeRange('l10')">Last 10</div></div>
-  <div class="seg"><div class="segb on" id="st-ov" onclick="setStatTab('ov')">Matchday</div><div class="segb" id="st-pl" onclick="setStatTab('pl')">Players</div><div class="segb" id="st-h2h" onclick="setStatTab('h2h')">Links</div><div class="segb" id="st-mvp" onclick="setStatTab('mvp')">MVP race</div></div>
+  <div class="seg"><div class="segb on" id="st-ov" onclick="setStatTab('ov')">Overview</div><div class="segb" id="st-pl" onclick="setStatTab('pl')">Players</div><div class="segb" id="st-h2h" onclick="setStatTab('h2h')">Links</div><div class="segb" id="st-mvp" onclick="setStatTab('mvp')">MVP race</div></div>
   <div id="stat-ov"></div>
   <div id="stat-pl" style="display:none;"></div>
   <div id="stat-h2h" style="display:none;"></div>
@@ -426,6 +416,7 @@ body.viewer .prow{ cursor:default; }
 <!-- SETTINGS -->
 <div class="screen" id="s-set">
   <div class="hdr"><div class="kick">Set<span class="thin">tings</span></div><div class="sub">Constraints &amp; data</div></div>
+  <div class="card"><div class="ch"><span class="dot"></span>Season <span class="right" id="season-games"></span></div><div id="season-info"></div></div>
   <div class="card"><div class="ch"><span class="dot"></span>Constraints</div><div id="con-list"></div><hr class="divr"><button class="btn btn-ghost btn-full" onclick="openAddCon()">+ Add constraint</button></div>
   <div class="card"><div class="ch"><span class="dot"></span>Match history <span class="right" id="mh-count"></span></div><div id="match-history-list"></div></div>
   <div class="card organizer-only"><div class="ch"><span class="dot"></span>Publish to players <span class="right">read-only share</span></div><div style="font-size:11.5px;color:var(--txt2);line-height:1.5;margin-bottom:10px;">Copies your current data. Paste it into <b>data.json</b> in your GitHub repo and commit — players see the update at the view link.</div><button class="btn btn-lime btn-full" style="margin-bottom:8px;" onclick="publishData()">📤 Copy publish data</button><button class="btn btn-ghost btn-full" style="margin-bottom:8px;" onclick="openM('m-publish-help')">How to publish &amp; share link</button></div>
@@ -451,58 +442,44 @@ body.viewer .prow{ cursor:default; }
 </div>
 <script>
 // ===== ENGINE =====
-const STAR2AB={1:30,2:45,3:60,4:72,5:85};
-function ab2star(a){return a>=85?5:a>=72?4:a>=60?3:a>=45?2:1;}
-function posMult(pos){return pos==='FWD'?1.0:pos==='MID'?0.6:pos==='DEF'?0.2:0.6;}
-function expInv(a,pos){return Math.max(0,(a-45)/28)*posMult(pos);}
-function dynCap(ability){if(ability<60)return 5.0;if(ability<80)return 3.5;return 2.0;}
+const SEASON1_ARCHIVE={"season":"Season 1","dateRange":"30 May \u2013 10 Oct 2026","games":16,"players":{"Gaurav":{"pos":"FWD","star":4,"tier":1,"seed":88,"car":{"g":30,"a":15,"gp":16,"w":6,"d":2,"l":8,"mvpA":3,"mvpM":0,"mvpD":0}},"Gour":{"pos":"DEF","star":3,"tier":4,"seed":64,"car":{"g":2,"a":2,"gp":4,"w":2,"d":0,"l":2,"mvpA":1,"mvpM":0,"mvpD":0}},"Vivek":{"pos":"DEF","star":3,"tier":3,"seed":72,"car":{"g":0,"a":7,"gp":11,"w":5,"d":2,"l":4,"mvpA":0,"mvpM":3,"mvpD":1}},"Spandan":{"pos":"MID","star":4,"tier":4,"seed":64,"car":{"g":7,"a":3,"gp":7,"w":4,"d":1,"l":2,"mvpA":0,"mvpM":0,"mvpD":1}},"Koustav":{"pos":"DEF","star":3,"tier":3,"seed":72,"car":{"g":5,"a":4,"gp":15,"w":4,"d":2,"l":9,"mvpA":2,"mvpM":0,"mvpD":0}},"Saikat":{"pos":"MID","star":4,"tier":3,"seed":72,"car":{"g":2,"a":4,"gp":14,"w":6,"d":2,"l":6,"mvpA":0,"mvpM":0,"mvpD":1}},"Abhijeet":{"pos":"MID","star":5,"tier":2,"seed":80,"car":{"g":13,"a":18,"gp":16,"w":7,"d":2,"l":7,"mvpA":0,"mvpM":3,"mvpD":0}},"Saumittra":{"pos":"MID","star":4,"tier":4,"seed":64,"car":{"g":4,"a":6,"gp":6,"w":2,"d":1,"l":3,"mvpA":0,"mvpM":0,"mvpD":0}},"Rajarshi":{"pos":"DEF","star":3,"tier":4,"seed":64,"car":{"g":0,"a":0,"gp":1,"w":1,"d":0,"l":0,"mvpA":0,"mvpM":0,"mvpD":0}},"Soumya":{"pos":"MID","star":4,"tier":2,"seed":80,"car":{"g":11,"a":5,"gp":12,"w":4,"d":2,"l":6,"mvpA":0,"mvpM":1,"mvpD":2}},"Abhinav":{"pos":"DEF","star":5,"tier":2,"seed":80,"car":{"g":3,"a":4,"gp":11,"w":9,"d":0,"l":2,"mvpA":0,"mvpM":0,"mvpD":4}},"Dhabi":{"pos":"DEF","star":3,"tier":4,"seed":64,"car":{"g":0,"a":0,"gp":11,"w":6,"d":0,"l":5,"mvpA":0,"mvpM":0,"mvpD":3}},"Auno":{"pos":"DEF","star":4,"tier":4,"seed":64,"car":{"g":1,"a":4,"gp":6,"w":2,"d":2,"l":2,"mvpA":0,"mvpM":0,"mvpD":3}},"Namit":{"pos":"FWD","star":5,"tier":1,"seed":88,"car":{"g":22,"a":21,"gp":13,"w":5,"d":2,"l":6,"mvpA":4,"mvpM":4,"mvpD":0}},"Shivam":{"pos":"MID","star":5,"tier":2,"seed":80,"car":{"g":10,"a":13,"gp":12,"w":3,"d":1,"l":8,"mvpA":0,"mvpM":3,"mvpD":0}},"Vineet":{"pos":"MID","star":4,"tier":4,"seed":64,"car":{"g":8,"a":2,"gp":9,"w":3,"d":1,"l":5,"mvpA":0,"mvpM":0,"mvpD":1}},"Hinger":{"pos":"MID","star":4,"tier":3,"seed":72,"car":{"g":5,"a":2,"gp":4,"w":0,"d":0,"l":4,"mvpA":0,"mvpM":0,"mvpD":0}},"Harshit":{"pos":"FWD","star":4,"tier":3,"seed":72,"car":{"g":5,"a":4,"gp":4,"w":2,"d":1,"l":1,"mvpA":0,"mvpM":0,"mvpD":0}},"Mayank":{"pos":"FWD","star":3,"tier":4,"seed":64,"car":{"g":1,"a":0,"gp":3,"w":1,"d":1,"l":1,"mvpA":0,"mvpM":0,"mvpD":0}},"Parth":{"pos":"MID","star":4,"tier":3,"seed":72,"car":{"g":0,"a":0,"gp":2,"w":2,"d":0,"l":0,"mvpA":0,"mvpM":0,"mvpD":0}},"Atul":{"pos":"FWD","star":5,"tier":1,"seed":88,"car":{"g":32,"a":6,"gp":8,"w":5,"d":0,"l":3,"mvpA":3,"mvpM":0,"mvpD":0}},"Sikarwar":{"pos":"DEF","star":5,"tier":2,"seed":80,"car":{"g":10,"a":9,"gp":11,"w":5,"d":1,"l":5,"mvpA":1,"mvpM":0,"mvpD":0}},"Surya":{"pos":"DEF","star":3,"tier":4,"seed":64,"car":{"g":6,"a":1,"gp":6,"w":1,"d":0,"l":5,"mvpA":1,"mvpM":0,"mvpD":0}},"Kawal":{"pos":"FWD","star":3,"tier":4,"seed":64,"car":{"g":4,"a":0,"gp":3,"w":1,"d":0,"l":2,"mvpA":0,"mvpM":0,"mvpD":0}},"Praneeth":{"pos":"MID","star":3,"tier":4,"seed":64,"car":{"g":4,"a":1,"gp":3,"w":2,"d":0,"l":1,"mvpA":1,"mvpM":0,"mvpD":0}},"Shreyash":{"pos":"MID","star":4,"tier":3,"seed":72,"car":{"g":3,"a":4,"gp":3,"w":2,"d":0,"l":1,"mvpA":0,"mvpM":2,"mvpD":0}}},"awards":{"goldenBoot":{"who":"Atul","val":32},"playmaker":{"who":"Namit","val":21},"conqueror":{"who":"Abhinav","val":9},"bestDef":{"who":"Abhinav","val":null},"ironMan":{"who":"Gaurav","val":16},"pos":{"who":"Namit","val":null},"mostImproved":{"who":"Gaurav","val":null}}};
 
-// abilityDelta: now takes a 'streak' field (consecutive positive-form games BEFORE this game)
-function abilityDelta(o){
-  const exp=expInv(o.ability,o.position);
-  let perf=o.involvements-exp;
-  // Defensive reward (Option A): conceded-based bump, tuned near-zero in high-scoring games.
-  // Sized so a DEF on a low-conceding team gets roughly a forward's one-goal nudge.
-  if(o.conceded!==undefined && o.conceded!==null){
-    let defBump=0;
-    if(o.position==='DEF'){ if(o.conceded<=3)defBump=0.9; else if(o.conceded<=5)defBump=0.4; }
-    else if(o.position==='MID'){ if(o.conceded<=3)defBump=0.45; else if(o.conceded<=5)defBump=0.2; }
-    perf+=defBump;
-  }
-  // Defender win bonus: defenders get less credit from goals, so winning earns them more
-  let winBonus=0;
-  if(o.won){
-    if(o.position==='DEF')winBonus=0.45;
-    else if(o.position==='MID')winBonus=0.2;
-  }
-  // MVP signal, expectation-scaled, with defender weight boost
-  let mvp=0;
-  if(o.gotMVP){
-    const scale=Math.max(0.1,(95-o.ability)/50);
-    const base=o.mvpType==='def'?1.3:o.mvpType==='mid'?0.95:0.8;
-    mvp=base*scale;
-  }
-  let raw=perf*0.9+mvp+winBonus;
-  // Streak multiplier on positive gains
-  if(raw>0 && (o.streak||0)>=3) raw*=1.5;
-  // Asymmetric: downward gains move at half speed
-  if(raw<0)raw*=0.5;
-  // Warmup damping
-  if(o.gamesPlayed<3)raw*=0.4;
-  // Dynamic caps
-  const upCap=dynCap(o.ability);
-  return Math.max(-2,Math.min(upCap,raw));
+const STAR2AB={1:30,2:45,3:60,4:72,5:85};
+const STAR2TIERSEED={5:80,4:72,3:64,2:56,1:56}; // provisional seed by star for players not in archive
+function ab2star(a){return a>=85?5:a>=72?4:a>=60?3:a>=45?2:1;}
+const RATING_CAP=100, RATING_FLOOR=40;
+
+// Season-2 seed: from baked Season-1 archive, else provisional from star
+function seedOf(name){
+  if(typeof SEASON1_ARCHIVE!=='undefined' && SEASON1_ARCHIVE.players[name]) return SEASON1_ARCHIVE.players[name].seed;
+  const p=pById(name); const star=p&&p.star?p.star:3; return STAR2TIERSEED[star]||64;
 }
-function updateForm(o){
-  if(!o.played)return o.form*0.5;
-  const exp=expInv(o.ability,o.position);
-  let bump=(o.involvements-exp)*1.5+(o.gotMVP?1:0);
-  // Defensive form reward (Option A), smaller than ability effect
-  if(o.conceded!==undefined && o.conceded!==null){
-    if(o.position==='DEF'){ if(o.conceded<=3)bump+=0.9; else if(o.conceded<=5)bump+=0.4; }
-    else if(o.position==='MID'){ if(o.conceded<=3)bump+=0.45; else if(o.conceded<=5)bump+=0.2; }
-  }
-  return Math.max(-10,Math.min(10,o.form*0.6+bump));
+// display tier from a current rating
+function tierOfRating(r){ return r>=86?1:r>=78?2:r>=68?3:4; }
+function tierFloor(t){ return {1:88,2:80,3:72,4:64}[t]||64; }
+
+// ----- per-game earning formula -----
+const MVPVAL={atk:1.5,mid:2.0,def:3.5};
+function expectedPts(a){ return Math.min(2.6, 0.5+(a-64)*0.0645); }
+function upCap(a){ if(a>=RATING_CAP) return 0; if(a<=85) return 2.0+(85-a)*(2.0/21); return 2.0*Math.pow((RATING_CAP-a)/15,1.1); }
+function downCap(a){ if(a>=RATING_CAP) return 0; if(a<=85) return 2.0; return 2.0*Math.pow((RATING_CAP-a)/15,0.7); }
+function concededBonus(c,pos){
+  if(c<=4) return pos==='DEF'?1.5:pos==='MID'?0.6:0.2;
+  if(c<=6) return pos==='DEF'?0.8:pos==='MID'?0.3:0.1;
+  if(c>=9) return pos==='DEF'?-0.5:0.0;
+  return 0.0;
+}
+// one game's rating change for a player, given running state + this game's stats
+function gameDelta(state,s){ // s:{goals,assists,mvpType,won,draw,conceded,pos}
+  let pts = s.goals*1.0 + s.assists*0.6;
+  pts += s.won?1.0:(s.draw?0.3:-0.3);
+  if(s.mvpType) pts += MVPVAL[s.mvpType];
+  pts += concededBonus(s.conceded, s.pos);
+  let raw = (pts - expectedPts(state.ability))*0.5;
+  if(raw>0 && (state.streak||0)>=3) raw*=1.5;
+  if(raw>=0) raw=Math.min(raw, upCap(state.ability));
+  else raw=Math.max(raw, -downCap(state.ability));
+  return raw;
 }
 
 // Levenshtein for fuzzy name match
@@ -556,30 +533,31 @@ const ICON_A = {
   fire:'<path d="M16 4c1 5 5 6 5 11a5 5 0 01-10 0c0-2 1-3 1-5 1 1 2 1 2 3 1-1-1-4 2-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 };
 
-// Style B medallion: tier-coloured coin + ribbon + glyph. Tier colours applied at render time.
-// Tiers: 1=Gold (marquee), 2=Neon (MVP/skill/form), 3=Bronze (character/fun).
-const BADGE_TIER={boot:1,king:1,conq:1, wall:2,maestro:2,fire:2,sniper:2,charm:2,lungs:2, fox:3,ghost:3,drama:3,late:3,lung1:3,captain:3,ramesh:3};
-const TIER_COLORS={1:{ring:'#ffd23d',ring2:'#b8860b'},2:{ring:'#b6ff3d',ring2:'#6fa01f'},3:{ring:'#c08850',ring2:'#7a5230'}};
-function tierOf(key){return BADGE_TIER[key]||2;}
-function tierColors(key){return TIER_COLORS[tierOf(key)];}
-// Glyph shapes only (colour injected via %C placeholder = tier ring colour). Ramesh keeps chocolate.
-const ICON_B_GLYPH={
-  boot:'<path d="M11 13h2.5v3.5c0 .8.4 1.4 1.4 1.7l4.5 1.4c.9.3 1.3.9 1.3 1.9v.5H11z" fill="%C"/><circle cx="13.5" cy="21" r=".6" fill="#16210f"/><circle cx="16" cy="21.4" r=".6" fill="#16210f"/><circle cx="18.5" cy="21.8" r=".6" fill="#16210f"/>',
-  king:'<path d="M10 21h12l-1.2-7-3.3 2.6-2.5-5-2.5 5L9.2 14z" fill="%C"/>',
-  conq:'<path d="M16 9l1.8 3.6L22 13l-2.6 2.5.7 3.8L16 17.5 11.9 19.3l.7-3.8L10 13l4.2-.4z" fill="%C"/>',
-  sniper:'<circle cx="16" cy="17" r="5.5" fill="none" stroke="%C" stroke-width="1.8"/><circle cx="16" cy="17" r="1.8" fill="%C"/><path d="M16 9.5v2M16 22.5v2M8.5 17h2M21.5 17h2" stroke="%C" stroke-width="1.5"/>',
-  fox:'<path d="M11 12l2.5 2.5h5L21 12l-1.2 7c0 .6-.6 1-1.1 1h-5.4c-.5 0-1-.4-1.1-1z" fill="%C"/><circle cx="14" cy="15.6" r=".8" fill="#16210f"/><circle cx="18" cy="15.6" r=".8" fill="#16210f"/>',
-  wall:'<rect x="11" y="12" width="10" height="9" rx="1" fill="none" stroke="%C" stroke-width="1.6"/><path d="M11 15h10M11 18h10M16 12v9" stroke="%C" stroke-width="1.3"/>',
-  maestro:'<circle cx="13" cy="20" r="2.3" fill="%C"/><path d="M15 19v-7l5-1.3V18" fill="none" stroke="%C" stroke-width="1.6"/><circle cx="18" cy="18" r="2.3" fill="%C"/>',
-  lungs:'<path d="M16 11v4M16 15c0-2-2.5-2-3 0s-.6 5 .6 5.6 1.9-1.2 1.9-3M16 15c0-2 2.5-2 3 0s.6 5-.6 5.6-1.9-1.2-1.9-3" fill="none" stroke="%C" stroke-width="1.5" stroke-linecap="round"/>',
-  charm:'<path d="M16 22s-6-4.5-6-8.5a3 3 0 016-.8 3 3 0 016 .8c0 4-6 8.5-6 8.5z" fill="%C"/>',
-  ghost:'<path d="M12 21v-6a4 4 0 018 0v6l-2-1.3-2 1.3-2-1.3z" fill="%C"/><circle cx="14.5" cy="15" r=".7" fill="#16210f"/><circle cx="17.5" cy="15" r=".7" fill="#16210f"/>',
-  drama:'<path d="M12 11l8 4-8 4z" fill="%C"/>',
-  late:'<circle cx="16" cy="17" r="6" fill="none" stroke="%C" stroke-width="1.6"/><path d="M16 13.5v4l2.5 1.8" stroke="%C" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
-  lung1:'<path d="M16 11v4M16 15c0-2-2.5-2-3 0s-.6 5 .6 5.6 1.9-1.2 1.9-3" fill="none" stroke="%C" stroke-width="1.5" stroke-linecap="round"/><path d="M20 12.5l2 2-2 2" fill="none" stroke="%C" stroke-width="1.3" stroke-linecap="round"/>',
-  captain:'<path d="M12 18l-1 5 5-2 5 2-1-5" fill="none" stroke="%C" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="14" r="3.5" fill="none" stroke="%C" stroke-width="1.5"/><path d="M14.3 14l1.3 1.3 2.4-2.4" stroke="%C" stroke-width="1.2" fill="none" stroke-linecap="round"/>',
-  ramesh:'<rect x="10.5" y="11" width="11" height="12" rx="1.2" fill="#7b4a24" stroke="#b6884f" stroke-width="1.2"/><path d="M14 11v12M17.5 11v12M10.5 15h11M10.5 19h11" stroke="#5a3417" stroke-width="1"/>',
-  fire:'<path d="M16 9c.8 3.5 3.6 4.3 3.6 7.7a3.6 3.6 0 01-7.2 0c0-1.4.7-2.1.7-3.5.7.7 1.4.7 1.4 2.1.7-.7-.7-2.8 1.5-6.3z" fill="%C"/>',
+// Style B medallion: coin face + ribbon + accent glyph. Accent per badge for "medal cabinet" variety.
+function _medal(inner, ring, face){
+  ring = ring || '#b6ff3d'; face = face || '#16210f';
+  return '<circle cx="16" cy="17" r="10" fill="'+face+'" stroke="'+ring+'" stroke-width="2"/>'
+       + '<path d="M11 4l2.4 6M21 4l-2.4 6" stroke="'+ring+'" stroke-width="2" stroke-linecap="round"/>'
+       + inner;
+}
+const ICON_B = {
+  boot:_medal('<path d="M11 13h2.5v3.5c0 .8.4 1.4 1.4 1.7l4.5 1.4c.9.3 1.3.9 1.3 1.9v.5H11z" fill="#b6ff3d"/><circle cx="13.5" cy="21" r=".6" fill="#16210f"/><circle cx="16" cy="21.4" r=".6" fill="#16210f"/><circle cx="18.5" cy="21.8" r=".6" fill="#16210f"/>'),
+  king:_medal('<path d="M10 21h12l-1.2-7-3.3 2.6-2.5-5-2.5 5L9.2 14z" fill="#ffd23d"/>','#ffd23d'),
+  conq:_medal('<path d="M16 9l1.8 3.6L22 13l-2.6 2.5.7 3.8L16 17.5 11.9 19.3l.7-3.8L10 13l4.2-.4z" fill="#b6ff3d"/>'),
+  sniper:_medal('<circle cx="16" cy="17" r="5.5" fill="none" stroke="#b6ff3d" stroke-width="1.8"/><circle cx="16" cy="17" r="1.8" fill="#b6ff3d"/><path d="M16 9.5v2M16 22.5v2M8.5 17h2M21.5 17h2" stroke="#b6ff3d" stroke-width="1.5"/>'),
+  fox:_medal('<path d="M11 12l2.5 2.5h5L21 12l-1.2 7c0 .6-.6 1-1.1 1h-5.4c-.5 0-1-.4-1.1-1z" fill="#ff9b3d"/><circle cx="14" cy="15.6" r=".8" fill="#16210f"/><circle cx="18" cy="15.6" r=".8" fill="#16210f"/>','#ff9b3d'),
+  wall:_medal('<rect x="11" y="12" width="10" height="9" rx="1" fill="none" stroke="#b6ff3d" stroke-width="1.6"/><path d="M11 15h10M11 18h10M16 12v9" stroke="#b6ff3d" stroke-width="1.3"/>'),
+  maestro:_medal('<circle cx="13" cy="20" r="2.3" fill="#b6ff3d"/><path d="M15 19v-7l5-1.3V18" fill="none" stroke="#b6ff3d" stroke-width="1.6"/><circle cx="18" cy="18" r="2.3" fill="#b6ff3d"/>'),
+  lungs:_medal('<path d="M16 11v4M16 15c0-2-2.5-2-3 0s-.6 5 .6 5.6 1.9-1.2 1.9-3M16 15c0-2 2.5-2 3 0s.6 5-.6 5.6-1.9-1.2-1.9-3" fill="none" stroke="#b6ff3d" stroke-width="1.5" stroke-linecap="round"/>'),
+  charm:_medal('<path d="M16 22s-6-4.5-6-8.5a3 3 0 016-.8 3 3 0 016 .8c0 4-6 8.5-6 8.5z" fill="#ff5d8f"/>','#ff5d8f'),
+  ghost:_medal('<path d="M12 21v-6a4 4 0 018 0v6l-2-1.3-2 1.3-2-1.3z" fill="#cfd8e3"/><circle cx="14.5" cy="15" r=".7" fill="#16210f"/><circle cx="17.5" cy="15" r=".7" fill="#16210f"/>','#cfd8e3'),
+  drama:_medal('<path d="M12 11l8 4-8 4z" fill="#ff5d5d"/>','#ff5d5d'),
+  late:_medal('<circle cx="16" cy="17" r="6" fill="none" stroke="#ffd23d" stroke-width="1.6"/><path d="M16 13.5v4l2.5 1.8" stroke="#ffd23d" stroke-width="1.6" stroke-linecap="round" fill="none"/>','#ffd23d'),
+  lung1:_medal('<path d="M16 11v4M16 15c0-2-2.5-2-3 0s-.6 5 .6 5.6 1.9-1.2 1.9-3" fill="none" stroke="#ff5d5d" stroke-width="1.5" stroke-linecap="round"/><path d="M20 12.5l2 2-2 2" fill="none" stroke="#ff5d5d" stroke-width="1.3" stroke-linecap="round"/>','#ff5d5d'),
+  captain:_medal('<path d="M12 18l-1 5 5-2 5 2-1-5" fill="none" stroke="#b6ff3d" stroke-width="1.5" stroke-linejoin="round"/><circle cx="16" cy="14" r="3.5" fill="none" stroke="#b6ff3d" stroke-width="1.5"/><path d="M14.3 14l1.3 1.3 2.4-2.4" stroke="#b6ff3d" stroke-width="1.2" fill="none" stroke-linecap="round"/>'),
+  // Ramesh Suresh = chocolate bar (5 Star joke)
+  ramesh:_medal('<rect x="10.5" y="11" width="11" height="12" rx="1.2" fill="#7b4a24" stroke="#b6884f" stroke-width="1.2"/><path d="M14 11v12M17.5 11v12M10.5 15h11M10.5 19h11" stroke="#5a3417" stroke-width="1"/>','#cbb486'),
+  fire:_medal('<path d="M16 9c.8 3.5 3.6 4.3 3.6 7.7a3.6 3.6 0 01-7.2 0c0-1.4.7-2.1.7-3.5.7.7 1.4.7 1.4 2.1.7-.7-.7-2.8 1.5-6.3z" fill="#ff7a1a"/>','#ff7a1a'),
 };
 
 function svgA(key,size,color){
@@ -589,14 +567,8 @@ function svgA(key,size,color){
 }
 function svgB(key,size){
   size=size||40;
-  var glyph=ICON_B_GLYPH[key]; if(!glyph)return '';
-  var tc=tierColors(key);
-  var gid='mg_'+key;
-  var inner=glyph.replace(/%C/g, tc.ring);
-  var coin='<defs><radialGradient id="'+gid+'" cx="50%" cy="38%" r="68%"><stop offset="0" stop-color="'+tc.ring+'"/><stop offset="1" stop-color="'+tc.ring2+'"/></radialGradient></defs>'
-    +'<circle cx="16" cy="17" r="10.5" fill="#16210f" stroke="url(#'+gid+')" stroke-width="2.4"/>'
-    +'<path d="M11 4l2.4 6M21 4l-2.4 6" stroke="'+tc.ring+'" stroke-width="2" stroke-linecap="round"/>';
-  return '<svg viewBox="0 0 32 32" width="'+size+'" height="'+size+'" style="flex-shrink:0;">'+coin+inner+'</svg>';
+  if(!ICON_B[key])return '';
+  return '<svg viewBox="0 0 32 32" width="'+size+'" height="'+size+'" style="flex-shrink:0;">'+ICON_B[key]+'</svg>';
 }
 
 // Emoji fallbacks for WhatsApp text export (SVG can't render in WA):
@@ -615,14 +587,32 @@ const SEED=[["Gaurav","FWD",4,"Medium"],["Gour","DEF",3,"Low"],["Vivek","DEF",3,
 function seedPlayers(){return SEED.map(([name,pos,star,stamina])=>({name,pos,star,stamina,ability:STAR2AB[star],form:0,games:0,streak:0,status:'active'}));}
 const DEFCONS=[{type:'separate',players:['Gaurav','Abhijeet'],active:true},{type:'same',players:['Abhijeet','Saumittra','Abhinav'],active:true},{type:'same',players:['Namit','Hinger','Shivam'],active:true}];
 
-let players=L(K.p,null)||seedPlayers();
-// Ensure existing players have streak field (back-compat)
-players.forEach(p=>{if(p.streak===undefined)p.streak=0;});
+// Build the Season-2 squad from the baked Season-1 archive.
+function seedPlayersFromArchive(){
+  const arr=[];
+  for(const name in SEASON1_ARCHIVE.players){
+    const a=SEASON1_ARCHIVE.players[name];
+    arr.push({name:name,pos:a.pos,star:a.star,stamina:'Medium',seed:a.seed,tier:a.tier,
+              ability:a.seed,peak:a.seed,low:a.seed,form:0,games:0,streak:0,status:'active'});
+  }
+  return arr;
+}
+let players=L(K.p,null)||seedPlayersFromArchive();
 let games=L(K.g,[]);
 let cons=L(K.c,null)||DEFCONS;
 let sessions=L(K.s,[]);
+// ===== SEASON 2 ROLLOVER (one-time) =====
+// On first load of this version, bake Season 1 into the archive and start Season 2 with a fresh,
+// small data file. The 16 Season-1 games now live in SEASON1_ARCHIVE (source), not the live file.
+if(!VIEWER && localStorage.getItem('sqfc4-season')!=='2'){
+  players=seedPlayersFromArchive();
+  games=[]; sessions=[];
+  try{localStorage.setItem('sqfc4-season','2');}catch(e){}
+  Sv(K.p,players);Sv(K.g,games);Sv(K.s,sessions);
+}
+// back-compat: ensure new fields exist
+players.forEach(p=>{if(p.streak===undefined)p.streak=0;if(p.seed===undefined)p.seed=seedOf(p.name);if(p.peak===undefined)p.peak=p.ability;if(p.tier===undefined)p.tier=tierOfRating(p.ability);});
 let avail=new Set(L(K.a,players.filter(p=>p.status==='active').map(p=>p.name)));
-let guestList=[]; // ephemeral guests for the CURRENT plan: [{name,star,pos,ability,stamina}]
 let squadTab='active',statTab='ov',timeRange='all',squadSort='ability';
 let mvpAtk=null,mvpMid=null,mvpDef=null,fatSet=new Set(),argSet=new Set(),lateSet=new Set(),momentsLogged=[];
 let vibeTags=L('sqfc4-vibetags',null)||['🚀 Worldie','🪄 Nutmeg','🎯 Assist of the Day','🕺 Skill Move','⚡ Pace Merchant','🫀 Engine of the Team','🧱 Last-Ditch Hero','🦁 Battled All Game','🧤 Great Save','🥅 Sitter Missed','😤 Captain Obvious Offside','🔁 Comeback Goal'];
@@ -651,57 +641,61 @@ function go(name,btn){
   // profile is opened via openProfile(idx), no auto-render here
 }
 
-// ===== REPLAY ENGINE =====
-// All ability/form/games/streak values are derived from seeds + ordered match log.
-function recomputeAllRatings(){
-  // Reset to seeds
-  players.forEach(p=>{p.ability=STAR2AB[p.star];p.form=0;p.games=0;p.streak=0;});
+// ===== REPLAY ENGINE (v2: tier seeds + earning formula + climb curve) =====
+// One cached replay drives ratings, peaks, trajectories and per-game timelines.
+let REPLAY={};
+function replayAll(){
+  const S={};
+  players.forEach(p=>{const sd=seedOf(p.name);S[p.name]={ability:sd,seed:sd,peak:sd,low:sd,form:0,games:0,streak:0,recent:[],hist:[sd],timeline:[]};});
   const sorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
   for(const m of sorted){
-    const inv={};(m.goals||[]).forEach(g=>{if(g.scorer)inv[g.scorer]=(inv[g.scorer]||0)+1;if(g.assist)inv[g.assist]=(inv[g.assist]||0)+1;});
+    const gb={},asb={};(m.goals||[]).forEach(g=>{if(g.scorer)gb[g.scorer]=(gb[g.scorer]||0)+1;if(g.assist)asb[g.assist]=(asb[g.assist]||0)+1;});
     const mvpType={};if(m.mvpAtk)mvpType[m.mvpAtk]='atk';if(m.mvpMid)mvpType[m.mvpMid]='mid';if(m.mvpDef)mvpType[m.mvpDef]='def';
-    const playing=new Set((m.teamA||[]).concat(m.teamB||[]));
+    const A=new Set(m.teamA||[]),B=new Set(m.teamB||[]);
     players.forEach(p=>{
-      if(!playing.has(p.name)){p.form=updateForm({form:p.form,played:false});return;}
-      const involvements=inv[p.name]||0;
-      const won=((m.teamA||[]).includes(p.name)&&m.sa>m.sb)||((m.teamB||[]).includes(p.name)&&m.sb>m.sa);
-      const gotMVP=!!mvpType[p.name];
-      const d=abilityDelta({ability:p.ability,involvements,gotMVP,mvpType:mvpType[p.name],gamesPlayed:p.games,won,conceded:((m.teamA||[]).includes(p.name)?m.sb:m.sa),position:p.pos,streak:p.streak});
-      p.ability=Math.max(0,Math.min(95,p.ability+d));
-      const newForm=updateForm({form:p.form,involvements,ability:p.ability,gotMVP,played:true,position:p.pos,conceded:((m.teamA||[]).includes(p.name)?m.sb:m.sa)});
-      p.streak = newForm>0 ? (p.streak+1) : 0;
-      p.form=newForm;
-      p.games++;
+      const st=S[p.name]; if(!st)return;
+      const onA=A.has(p.name),onB=B.has(p.name);
+      if(!onA&&!onB)return; // didn't play -> rating holds
+      const conceded=onA?m.sb:m.sa;
+      const won=(onA&&m.sa>m.sb)||(onB&&m.sb>m.sa), draw=m.sa===m.sb;
+      const g=gb[p.name]||0, a=asb[p.name]||0, mt=mvpType[p.name]||null;
+      const before=st.ability;
+      const d=gameDelta(st,{goals:g,assists:a,mvpType:mt,won:won,draw:draw,conceded:conceded,pos:p.pos});
+      st.ability=Math.max(RATING_FLOOR,Math.min(RATING_CAP, st.ability+d));
+      st.peak=Math.max(st.peak,st.ability); st.low=Math.min(st.low,st.ability);
+      st.streak = d>0 ? st.streak+1 : 0;
+      st.recent.push(d); if(st.recent.length>3)st.recent.shift();
+      st.form = +st.recent.reduce((x,y)=>x+y,0).toFixed(2);
+      st.games++; st.hist.push(+st.ability.toFixed(1));
+      st.timeline.push({week:m.week||'Match',date:m.date,sa:m.sa,sb:m.sb,onA:onA,
+        result:won?'W':(draw?'D':'L'),goals:g,assists:a,gotMVP:!!mt,mvpType:mt,
+        moments:(m.moments||[]).filter(x=>x.player===p.name),
+        fatigue:(m.fatigue||[]).includes(p.name),
+        dRating:+(st.ability-before).toFixed(1)});
     });
   }
+  return S;
+}
+function ensureReplay(){ if(!REPLAY||!Object.keys(REPLAY).length) REPLAY=replayAll(); }
+
+function recomputeAllRatings(){
+  REPLAY=replayAll();
+  players.forEach(p=>{
+    const s=REPLAY[p.name];
+    if(s){p.ability=+s.ability.toFixed(2);p.peak=+s.peak.toFixed(1);p.low=+s.low.toFixed(1);p.form=s.form;p.games=s.games;p.streak=s.streak;}
+    else{const sd=seedOf(p.name);p.ability=sd;p.peak=sd;p.low=sd;p.form=0;p.games=0;p.streak=0;}
+    p.seed=seedOf(p.name); p.tier=tierOfRating(p.ability);
+  });
   saveAll();
 }
 
-// Returns {name: [abilitySeed, abilityAfterG1, abilityAfterG2, ...]} including only games the player featured in,
-// prefixed with their seed so a sparkline always has a starting point.
+// {name:[seed, after g1, ...]} for sparklines
 function abilityHistory(){
-  const hist={};players.forEach(p=>{hist[p.name]=[STAR2AB[p.star]];});
-  const st={};players.forEach(p=>{st[p.name]={ability:STAR2AB[p.star],form:0,games:0,streak:0};});
-  const sorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
-  for(const m of sorted){
-    const inv={};(m.goals||[]).forEach(g=>{if(g.scorer)inv[g.scorer]=(inv[g.scorer]||0)+1;if(g.assist)inv[g.assist]=(inv[g.assist]||0)+1;});
-    const mvpType={};if(m.mvpAtk)mvpType[m.mvpAtk]='atk';if(m.mvpMid)mvpType[m.mvpMid]='mid';if(m.mvpDef)mvpType[m.mvpDef]='def';
-    const playing=new Set((m.teamA||[]).concat(m.teamB||[]));
-    players.forEach(p=>{
-      const s=st[p.name];
-      if(!playing.has(p.name)){s.form=updateForm({form:s.form,played:false});return;}
-      const involvements=inv[p.name]||0;
-      const won=((m.teamA||[]).includes(p.name)&&m.sa>m.sb)||((m.teamB||[]).includes(p.name)&&m.sb>m.sa);
-      const gotMVP=!!mvpType[p.name];
-      const d=abilityDelta({ability:s.ability,involvements,gotMVP,mvpType:mvpType[p.name],gamesPlayed:s.games,won,conceded:((m.teamA||[]).includes(p.name)?m.sb:m.sa),position:p.pos,streak:s.streak});
-      s.ability=Math.max(0,Math.min(95,s.ability+d));
-      const nf=updateForm({form:s.form,involvements,ability:s.ability,gotMVP,played:true,position:p.pos,conceded:((m.teamA||[]).includes(p.name)?m.sb:m.sa)});
-      s.streak=nf>0?(s.streak+1):0;s.form=nf;s.games++;
-      hist[p.name].push(s.ability);
-    });
-  }
-  return hist;
+  ensureReplay(); const h={};
+  players.forEach(p=>{ h[p.name]=(REPLAY[p.name]&&REPLAY[p.name].hist)?REPLAY[p.name].hist:[seedOf(p.name)]; });
+  return h;
 }
+
 // Auto-scaled sparkline. pts: array of numbers. Scales to the series own min/max so small moves are visible.
 function sparkline(pts,w,h){
   w=w||52;h=h||20;
@@ -723,68 +717,17 @@ function sparkline(pts,w,h){
 // Replays all games and captures, for ONE player, the per-game impact on ability, form, and MVP-race points.
 // Mirrors recomputeAllRatings (ability/form) and computeMVPRace (points) exactly so deltas are accurate.
 function playerMatchTimeline(name){
-  const me=pById(name); if(!me) return [];
-  // replay ability/form from seeds
-  const st={}; players.forEach(p=>{st[p.name]={ability:STAR2AB[p.star],form:0,games:0,streak:0};});
-  const sorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
-  const out=[];
-  for(const m of sorted){
-    const inv={};(m.goals||[]).forEach(g=>{if(g.scorer)inv[g.scorer]=(inv[g.scorer]||0)+1;if(g.assist)inv[g.assist]=(inv[g.assist]||0)+1;});
-    const goalsBy={},assistsBy={};(m.goals||[]).forEach(g=>{if(g.scorer)goalsBy[g.scorer]=(goalsBy[g.scorer]||0)+1;if(g.assist)assistsBy[g.assist]=(assistsBy[g.assist]||0)+1;});
-    const mvpType={};if(m.mvpAtk)mvpType[m.mvpAtk]='atk';if(m.mvpMid)mvpType[m.mvpMid]='mid';if(m.mvpDef)mvpType[m.mvpDef]='def';
-    const playing=new Set((m.teamA||[]).concat(m.teamB||[]));
-    // advance every player's state (needed so streaks/form are correct), capture mine
-    let row=null;
-    players.forEach(p=>{
-      const s=st[p.name];
-      if(!playing.has(p.name)){s.form=updateForm({form:s.form,played:false});return;}
-      const involvements=inv[p.name]||0;
-      const onA=(m.teamA||[]).includes(p.name);
-      const conceded=onA?m.sb:m.sa;
-      const won=(onA&&m.sa>m.sb)||(!onA&&m.sb>m.sa);
-      const draw=m.sa===m.sb;
-      const gotMVP=!!mvpType[p.name];
-      const abBefore=s.ability, fmBefore=s.form;
-      const d=abilityDelta({ability:s.ability,involvements,gotMVP,mvpType:mvpType[p.name],gamesPlayed:s.games,won,conceded,position:p.pos,streak:s.streak});
-      s.ability=Math.max(0,Math.min(95,s.ability+d));
-      const nf=updateForm({form:s.form,involvements,ability:s.ability,gotMVP,played:true,position:p.pos,conceded});
-      s.streak=nf>0?(s.streak+1):0; s.form=nf; s.games++;
-      if(p.name===name){
-        // MVP-race points for THIS game (mirror computeMVPRace)
-        let pts=0; const gc=goalsBy[name]||0, ac=assistsBy[name]||0;
-        if(won)pts+=3; else if(draw)pts+=1;
-        if(gc)pts+=2*gc; if(ac)pts+=1.5*ac;
-        if(gotMVP)pts+=4;
-        if((m.fatigue||[]).includes(name))pts-=1;
-        if(p.pos==='DEF'){ if(conceded<=3)pts+=5; else if(conceded<=5)pts+=3; }
-        else if(p.pos==='MID'){ if(conceded<=3)pts+=3; else if(conceded<=5)pts+=1; }
-        // recap bits
-        const myMoments=(m.moments||[]).filter(mm=>mm.player===name);
-        row={
-          week:m.week||'Match', date:m.date, sa:m.sa, sb:m.sb, onA,
-          result: won?'W':(draw?'D':'L'),
-          goals:gc, assists:ac, gotMVP, mvpType:mvpType[name]||null,
-          fatigue:(m.fatigue||[]).includes(name),
-          moments:myMoments,
-          dAbility:+(s.ability-abBefore).toFixed(1),
-          dForm:+(nf-fmBefore).toFixed(1),
-          mvpPts:+pts.toFixed(1)
-        };
-      }
-    });
-    if(row)out.push(row);
-  }
-  out.reverse(); // recent first
-  return out;
+  ensureReplay();
+  const s=REPLAY[name]; if(!s) return [];
+  return s.timeline.slice().reverse(); // recent first
 }
 
 // ===== BADGES =====
 // Returns object: per-player array of badge emojis. Computed from games[].
-function computeBadges(gameSet){
-  const src=gameSet||games;
+function computeBadges(){
   const out={};players.forEach(p=>{out[p.name]=[];});
-  if(!src.length)return out;
-  const sorted=[...src].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
+  if(!games.length)return out;
+  const sorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
   const tot={};players.forEach(p=>{tot[p.name]={g:0,a:0,wins:0,apps:0,mvpAtk:0,mvpMid:0,mvpDef:0,fat:0,args:0,late:0,lastSeen:0};});
   const perPlayerGames={};players.forEach(p=>{perPlayerGames[p.name]=[];});
   const link={};
@@ -806,14 +749,12 @@ function computeBadges(gameSet){
       perPlayerGames[p.name].push({goals,assists,won:winners.includes(p.name),mvpDef:m.mvpDef===p.name,fat:(m.fatigue||[]).includes(p.name),involvements:goals+assists});
     });
     // partnership links: scorer<->assister combined both directions
-    (m.goals||[]).forEach(g=>{if(g.scorer&&g.assist&&g.scorer!==g.assist&&!isGuestInGame(g.scorer,m)&&!isGuestInGame(g.assist,m)){const k=[g.scorer,g.assist].sort().join('|');link[k]=(link[k]||0)+1;}});
+    (m.goals||[]).forEach(g=>{if(g.scorer&&g.assist&&g.scorer!==g.assist){const k=[g.scorer,g.assist].sort().join('|');link[k]=(link[k]||0)+1;}});
   });
 
   // STRICT uniqueness: pick exactly one player using tiebreak chain.
   // Tiebreaks: 1) higher metric per-game, 2) higher win%, 3) most recent appearance (last seen later wins)
-  // badges assigned so far in THIS pass (for spreading achievement badges across more players)
-  function badgesSoFar(name){return (out[name]||[]).length;}
-  function pickOne(candidates, primary, spread){
+  function pickOne(candidates, primary){
     if(!candidates.length)return null;
     const max=Math.max(...candidates.map(p=>primary(p)));
     if(max<=0)return null;
@@ -826,12 +767,6 @@ function computeBadges(gameSet){
       const wpMax=Math.max(...pool.map(p=>tot[p.name].wins/Math.max(1,tot[p.name].apps)));
       pool=pool.filter(p=>tot[p.name].wins/Math.max(1,tot[p.name].apps)===wpMax);
     }
-    // LATE tiebreak (achievement badges only): among still-tied players, prefer the one holding
-    // the fewest badges so far — spreads recognition without overriding genuine performance.
-    if(spread && pool.length>1){
-      const fewest=Math.min(...pool.map(p=>badgesSoFar(p.name)));
-      pool=pool.filter(p=>badgesSoFar(p.name)===fewest);
-    }
     if(pool.length>1){
       const recentMax=Math.max(...pool.map(p=>tot[p.name].lastSeen));
       pool=pool.filter(p=>tot[p.name].lastSeen===recentMax);
@@ -842,38 +777,38 @@ function computeBadges(gameSet){
   function award(player,emoji){if(player)out[player.name].push(emoji);}
 
   // Achievement badges — strictly unique
-  award(pickOne(active,p=>tot[p.name].g,true),'boot');
-  award(pickOne(active,p=>tot[p.name].a,true),'king');
-  award(pickOne(active,p=>tot[p.name].wins,true),'conq');
+  award(pickOne(active,p=>tot[p.name].g),'boot');
+  award(pickOne(active,p=>tot[p.name].a),'king');
+  award(pickOne(active,p=>tot[p.name].wins),'conq');
 
   // Sniper: scored in last 3 played games — among all who qualify, pick the one with most goals (tiebreak chain)
   const sniperPool=active.filter(p=>{const g=perPlayerGames[p.name];return g.length>=3 && g.slice(-3).every(x=>x.goals>0);});
-  award(pickOne(sniperPool,p=>tot[p.name].g,true),'sniper');
+  award(pickOne(sniperPool,p=>tot[p.name].g),'sniper');
 
   // Fox in the Box: 3+ goals, 0 assists — pick the one with most goals
   const foxPool=active.filter(p=>tot[p.name].g>=3 && tot[p.name].a===0);
-  award(pickOne(foxPool,p=>tot[p.name].g,true),'fox');
+  award(pickOne(foxPool,p=>tot[p.name].g),'fox');
 
   // The Wall: mvpDef in last 2 consecutive — pick the one with most career mvpDef
   const wallPool=active.filter(p=>tot[p.name].mvpDef>0);
-  award(pickOne(wallPool,p=>tot[p.name].mvpDef,true),'wall');
+  award(pickOne(wallPool,p=>tot[p.name].mvpDef),'wall');
 
   // Midfield Maestro: most MID MVPs
   const magnetPool=active.filter(p=>tot[p.name].mvpMid>0);
-  award(pickOne(magnetPool,p=>tot[p.name].mvpMid,true),'maestro');
+  award(pickOne(magnetPool,p=>tot[p.name].mvpMid),'maestro');
 
   // Three Lungs: last 5 games no fatigue — pick the one with most appearances
   const lungsPool=active.filter(p=>{const g=perPlayerGames[p.name];return g.length>=5 && g.slice(-5).every(x=>!x.fat);});
-  award(pickOne(lungsPool,p=>tot[p.name].apps,true),'lungs');
+  award(pickOne(lungsPool,p=>tot[p.name].apps),'lungs');
 
   // Lucky Charm: highest win% (min 3 apps) — strict pick
   const charmPool=active.filter(p=>tot[p.name].apps>=3);
-  const charm=pickOne(charmPool,p=>tot[p.name].wins/Math.max(1,tot[p.name].apps),true);
+  const charm=pickOne(charmPool,p=>tot[p.name].wins/Math.max(1,tot[p.name].apps));
   if(charm && tot[charm.name].wins>0)award(charm,'charm');
 
   // The Ghost: last 2 games 0 involvements — strict pick (most apps tiebreak)
   const ghostPool=active.filter(p=>{const g=perPlayerGames[p.name];return g.length>=2 && g.slice(-2).every(x=>x.involvements===0);});
-  award(pickOne(ghostPool,p=>tot[p.name].apps,true),'ghost');
+  award(pickOne(ghostPool,p=>tot[p.name].apps),'ghost');
 
   // Hot form: top 3 players by form, must have form > 3
   const hotCandidates=active.filter(p=>tot[p.name].apps>0 && p.form>3).sort((a,b)=>b.form-a.form).slice(0,3);
@@ -904,11 +839,10 @@ function computeBadges(gameSet){
 
 
 // ===== TROPHY ROOM =====
-function computeTrophyRoom(gameSet){
+function computeTrophyRoom(){
   // Mirrors computeBadges() rules, but returns label + holders + metric description per badge.
-  const src=gameSet||games;
-  if(!src.length)return [];
-  const sorted=[...src].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
+  if(!games.length)return [];
+  const sorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
   const tot={};players.forEach(p=>{tot[p.name]={g:0,a:0,wins:0,apps:0,mvpAtk:0,mvpMid:0,mvpDef:0,fat:0,args:0,late:0,lastSeen:0};});
   const ppg={};players.forEach(p=>{ppg[p.name]=[];});
   const link={};
@@ -929,54 +863,52 @@ function computeTrophyRoom(gameSet){
       if((m.lateArrivals||[]).includes(p.name))tot[p.name].late++;
       ppg[p.name].push({goals:gc,assists:ac,won:winners.includes(p.name),mvpDef:m.mvpDef===p.name,fat:(m.fatigue||[]).includes(p.name),inv:gc+ac});
     });
-    (m.goals||[]).forEach(g=>{if(g.scorer&&g.assist&&g.scorer!==g.assist&&!isGuestInGame(g.scorer,m)&&!isGuestInGame(g.assist,m)){const k=[g.scorer,g.assist].sort().join('|');link[k]=(link[k]||0)+1;}});
+    (m.goals||[]).forEach(g=>{if(g.scorer&&g.assist&&g.scorer!==g.assist){const k=[g.scorer,g.assist].sort().join('|');link[k]=(link[k]||0)+1;}});
   });
-  const tHeld={}; // badges assigned so far in this pass, by name (mirror computeBadges spreading)
-  function pickOne(pool,primary,spread){
+  function pickOne(pool,primary){
     if(!pool.length)return null;
     const mx=Math.max(...pool.map(p=>primary(p)));
     if(mx<=0)return null;
     let r=pool.filter(p=>primary(p)===mx);
     if(r.length>1){const pgMx=Math.max(...r.map(p=>primary(p)/Math.max(1,tot[p.name].apps)));r=r.filter(p=>primary(p)/Math.max(1,tot[p.name].apps)===pgMx);}
     if(r.length>1){const wp=Math.max(...r.map(p=>tot[p.name].wins/Math.max(1,tot[p.name].apps)));r=r.filter(p=>tot[p.name].wins/Math.max(1,tot[p.name].apps)===wp);}
-    if(spread && r.length>1){const fw=Math.min(...r.map(p=>tHeld[p.name]||0));r=r.filter(p=>(tHeld[p.name]||0)===fw);}
     if(r.length>1){const ls=Math.max(...r.map(p=>tot[p.name].lastSeen));r=r.filter(p=>tot[p.name].lastSeen===ls);}
     return r[0];
   }
   const active=players.filter(p=>p.status==='active');
   const out=[];
-  function add(key,title,player,metric){if(player){out.push({key,emoji:ICON_EMOJI_FALLBACK[key]||'',title,holders:player.name,metric});tHeld[player.name]=(tHeld[player.name]||0)+1;}}
+  function add(key,title,player,metric){if(player)out.push({key,emoji:ICON_EMOJI_FALLBACK[key]||'',title,holders:player.name,metric});}
 
-  {const p=pickOne(active,x=>tot[x.name].g,true);add('boot','Golden Boot',p,p?tot[p.name].g+' goals':'');}
-  {const p=pickOne(active,x=>tot[x.name].a,true);add('king','The Kingmaker',p,p?tot[p.name].a+' assists':'');}
-  {const p=pickOne(active,x=>tot[x.name].wins,true);add('conq','The Conqueror',p,p?tot[p.name].wins+' wins':'');}
+  add('boot','Golden Boot',pickOne(active,p=>tot[p.name].g),(()=>{const p=pickOne(active,p=>tot[p.name].g);return p?tot[p.name].g+' goals':'';})());
+  add('king','The Kingmaker',pickOne(active,p=>tot[p.name].a),(()=>{const p=pickOne(active,p=>tot[p.name].a);return p?tot[p.name].a+' assists':'';})());
+  add('conq','The Conqueror',pickOne(active,p=>tot[p.name].wins),(()=>{const p=pickOne(active,p=>tot[p.name].wins);return p?tot[p.name].wins+' wins':'';})());
 
   const sniperPool=active.filter(p=>{const g=ppg[p.name];return g.length>=3 && g.slice(-3).every(x=>x.goals>0);});
-  const sniper=pickOne(sniperPool,p=>tot[p.name].g,true);
+  const sniper=pickOne(sniperPool,p=>tot[p.name].g);
   add('sniper','Sniper',sniper,sniper?'3+ goal streak':'');
 
   const foxPool=active.filter(p=>tot[p.name].g>=3 && tot[p.name].a===0);
-  const fox=pickOne(foxPool,p=>tot[p.name].g,true);
+  const fox=pickOne(foxPool,p=>tot[p.name].g);
   add('fox','Fox in the Box',fox,fox?tot[fox.name].g+' goals, 0 assists':'');
 
   const wallPool=active.filter(p=>tot[p.name].mvpDef>0);
-  const wall=pickOne(wallPool,p=>tot[p.name].mvpDef,true);
+  const wall=pickOne(wallPool,p=>tot[p.name].mvpDef);
   add('wall','The Wall',wall,wall?tot[wall.name].mvpDef+' Def MVP'+(tot[wall.name].mvpDef>1?'s':''):'');
 
   const magPool=active.filter(p=>tot[p.name].mvpMid>0);
-  const mag=pickOne(magPool,p=>tot[p.name].mvpMid,true);
+  const mag=pickOne(magPool,p=>tot[p.name].mvpMid);
   add('maestro','Midfield Maestro',mag,mag?tot[mag.name].mvpMid+' Mid MVP'+(tot[mag.name].mvpMid>1?'s':''):'');
 
   const lungsPool=active.filter(p=>{const g=ppg[p.name];return g.length>=5 && g.slice(-5).every(x=>!x.fat);});
-  const lungs=pickOne(lungsPool,p=>tot[p.name].apps,true);
+  const lungs=pickOne(lungsPool,p=>tot[p.name].apps);
   add('lungs','Three Lungs',lungs,lungs?'5 games, 0 fatigue':'');
 
   const charmPool=active.filter(p=>tot[p.name].apps>=3);
-  const charm=pickOne(charmPool,p=>tot[p.name].wins/Math.max(1,tot[p.name].apps),true);
+  const charm=pickOne(charmPool,p=>tot[p.name].wins/Math.max(1,tot[p.name].apps));
   if(charm && tot[charm.name].wins>0)add('charm','Lucky Charm',charm,Math.round(100*tot[charm.name].wins/tot[charm.name].apps)+'% win rate');
 
   const ghostPool=active.filter(p=>{const g=ppg[p.name];return g.length>=2 && g.slice(-2).every(x=>x.inv===0);});
-  const ghost=pickOne(ghostPool,p=>tot[p.name].apps,true);
+  const ghost=pickOne(ghostPool,p=>tot[p.name].apps);
   add('ghost','The Ghost',ghost,ghost?'2 games, 0 involvements':'');
 
 
@@ -1011,7 +943,7 @@ function computeTrophyRoom(gameSet){
 }
 
 // ===== PLAN =====
-function updateCnt(){const sz=+document.getElementById('plan-size').value;document.getElementById('cnt-sel').textContent=avail.size+guestList.length;document.getElementById('cnt-need').innerHTML=sz+'v'+sz+' needs <b>'+(sz*2)+'</b>';}
+function updateCnt(){const sz=+document.getElementById('plan-size').value;document.getElementById('cnt-sel').textContent=avail.size;document.getElementById('cnt-need').innerHTML=sz+'v'+sz+' needs <b>'+(sz*2)+'</b>';}
 function renderPlan(){
   if(!document.getElementById('plan-date').value)document.getElementById('plan-date').value=new Date().toISOString().split('T')[0];
   if(sessionEditing){
@@ -1029,7 +961,6 @@ function renderPlan(){
   });
   const active=cons.filter(c=>c.active!==false);
   document.getElementById('plan-cons').innerHTML=active.length?active.map(c=>'<div style="font-size:12px;color:var(--txt2);padding:4px 0;">\u2022 '+conLabel(c)+'</div>').join(''):'<div style="font-size:12px;color:var(--txt3);">None active</div>';
-  renderGuests();
   renderUpcoming();
 }
 function renderUpcoming(){
@@ -1048,46 +979,11 @@ function consSat(An,ac,bn){for(const c of ac){if(c.type==='bench')continue;const
 function combos(arr,k){const r=[];(function h(s,c){if(c.length===k){r.push(c.slice());return;}for(let i=s;i<=arr.length-(k-c.length);i++){c.push(arr[i]);h(i+1,c);c.pop();}})(0,[]);return r;}
 function scorePair(A,B){const eA=A.reduce((s,p)=>s+eff(p),0),eB=B.reduce((s,p)=>s+eff(p),0);const hA=A.filter(p=>p.form>2).length,hB=B.filter(p=>p.form>2).length;const stA=A.reduce((s,p)=>s+(p.stamina==='High'?3:p.stamina==='Medium'?2:1),0),stB=B.reduce((s,p)=>s+(p.stamina==='High'?3:p.stamina==='Medium'?2:1),0);return Math.abs(eA-eB)*10+Math.abs(stA-stB)*2+Math.abs(hA-hB)*3;}
 
-
-
-// ===== GUEST MANAGEMENT (plan screen) =====
-function addGuest(){
-  const i=guestList.length;
-  guestList.push({name:gName(i),star:3,pos:'MID',ability:STAR2AB[3],stamina:'Medium'});
-  renderGuests();updateCnt();
-}
-function removeGuest(i){
-  guestList.splice(i,1);
-  // re-label remaining guests so they stay Guest 1..N
-  guestList.forEach((g,idx)=>{g.name=gName(idx);});
-  renderGuests();updateCnt();
-}
-function setGuestStar(i,v){guestList[i].star=+v;guestList[i].ability=STAR2AB[+v];}
-function setGuestPos(i,v){guestList[i].pos=v;}
-function renderGuests(){
-  const el=document.getElementById('guest-list');if(!el)return;
-  if(!guestList.length){el.innerHTML='';return;}
-  el.innerHTML=guestList.map((g,i)=>'<div style="display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:.5px solid var(--line2);">'
-    +'<span style="flex:1;font-size:13px;font-weight:600;color:var(--txt);">'+g.name+'</span>'
-    +'<select onchange="setGuestPos('+i+',this.value)" style="width:auto;padding:5px 7px;font-size:12px;"><option value="DEF"'+(g.pos==='DEF'?' selected':'')+'>DEF</option><option value="MID"'+(g.pos==='MID'?' selected':'')+'>MID</option><option value="FWD"'+(g.pos==='FWD'?' selected':'')+'>FWD</option></select>'
-    +'<select onchange="setGuestStar('+i+',this.value)" style="width:auto;padding:5px 7px;font-size:12px;">'+[1,2,3,4,5].map(s=>'<option value="'+s+'"'+(g.star===s?' selected':'')+'>'+s+'\u2605</option>').join('')+'</select>'
-    +'<button class="mini-btn del" onclick="removeGuest('+i+')">\u00d7</button></div>').join('');
-}
-
-// ===== GUEST HELPERS =====
-// Guests are temporary fill-in players: used for team-balancing + match logging so regulars'
-// goals/assists/scoreline stay accurate, but EXCLUDED from all individual stats/ratings/badges/profiles.
-function gName(i){return 'Guest '+(i+1);}
-function isGuestInGame(name,g){return !!(g&&g.guests&&g.guests.some(gu=>gu.name===name));}
-function guestObjs(){ // turn guestList into player-like objects for the split engine
-  return guestList.map(gu=>({name:gu.name,pos:gu.pos,ability:gu.ability,form:0,stamina:gu.stamina||'Medium',games:0,streak:0,_guest:true}));
-}
-
 function doSplit(){
   const sz=+document.getElementById('plan-size').value,need=sz*2;
   const ac=cons.filter(c=>c.active!==false),bn=new Set();
   ac.filter(c=>c.type==='bench').forEach(c=>c.players.forEach(p=>bn.add(p)));
-  const ap=players.filter(p=>avail.has(p.name)&&!bn.has(p.name)).concat(guestObjs());
+  const ap=players.filter(p=>avail.has(p.name)&&!bn.has(p.name));
   if(ap.length<need){toast(sz+'v'+sz+' needs '+need+', have '+ap.length);return;}
   if(ap.length>need){toast('Deselect '+(ap.length-need)+' \u2014 needs '+need);return;}
   const m=mins(sz),all=combos(ap,sz);
@@ -1200,17 +1096,17 @@ function saveSession(){
   const teamA=curSplit.A.map(p=>p.name),teamB=curSplit.B.map(p=>p.name);
   if(sessionEditing){
     const s=sessions.find(x=>x.id===sessionEditing);
-    if(s){s.week=week;s.date=date;s.sz=curSplit.sz;s.teamA=teamA;s.teamB=teamB;s.availSnapshot=[...avail];s.guests=guestList.slice();}
+    if(s){s.week=week;s.date=date;s.sz=curSplit.sz;s.teamA=teamA;s.teamB=teamB;s.availSnapshot=[...avail];}
     toast('Session "'+week+'" updated');
     sessionEditing=null;
   } else {
-    sessions.push({id:Date.now(),week,date,sz:curSplit.sz,teamA,teamB,logged:false,result:null,availSnapshot:[...avail],guests:guestList.slice()});
+    sessions.push({id:Date.now(),week,date,sz:curSplit.sz,teamA,teamB,logged:false,result:null,availSnapshot:[...avail]});
     toast('Session "'+week+'" saved');
   }
   saveAll();
-  document.getElementById('split-out').style.display='none';curSplit=null;guestList=[];
+  document.getElementById('split-out').style.display='none';curSplit=null;
   document.getElementById('plan-week').value='';
-  renderGuests();renderUpcoming();
+  renderUpcoming();
 }
 
 // ===== SESSION EDIT =====
@@ -1218,17 +1114,14 @@ function openSessionEdit(id){
   const s=sessions.find(x=>x.id===id);if(!s)return;
   // Drop into the Plan tab pre-populated with this session's data; saveSession will UPDATE this id
   sessionEditing=id;
-  guestList=(s.guests||[]).slice();
-  avail.clear();s.teamA.concat(s.teamB).forEach(n=>{ if(!(s.guests||[]).some(g=>g.name===n)) avail.add(n); });
+  avail.clear();s.teamA.concat(s.teamB).forEach(n=>avail.add(n));
   Sv(K.a,[...avail]);
   document.getElementById('plan-week').value=s.week;
   document.getElementById('plan-date').value=s.date;
   document.getElementById('plan-size').value=s.sz;
   // Show existing split immediately if it exists
-  const gObjMap={};(s.guests||[]).forEach(gu=>{gObjMap[gu.name]={name:gu.name,pos:gu.pos,ability:gu.ability,form:0,stamina:gu.stamina||'Medium',games:0,streak:0,_guest:true};});
-  const resolve=n=>gObjMap[n]||pById(n);
-  const aP=s.teamA.map(resolve).filter(Boolean);
-  const bP=s.teamB.map(resolve).filter(Boolean);
+  const aP=s.teamA.map(n=>pById(n)).filter(Boolean);
+  const bP=s.teamB.map(n=>pById(n)).filter(Boolean);
   if(aP.length && bP.length){
     curSplit={A:aP,B:bP,sz:s.sz};picked=null;
     document.getElementById('split-out').style.display='block';
@@ -1259,6 +1152,17 @@ function toggleSortMenu(e){if(e)e.stopPropagation();var m=document.getElementByI
 document.addEventListener('click',function(e){var m=document.getElementById('sq-sort-menu');var b=document.getElementById('sq-sort-btn');if(m&&m.style.display==='block'&&!m.contains(e.target)&&b&&!b.contains(e.target))m.style.display='none';});
 
 // ===== PLAYER PROFILE =====
+let profileMode='season', profileName=null;
+function setProfileMode(m){profileMode=m;if(profileName)renderProfile(profileName);}
+function careerStats(name){
+  const s=profileStats(name);
+  const ar=(typeof SEASON1_ARCHIVE!=='undefined'&&SEASON1_ARCHIVE.players[name])?SEASON1_ARCHIVE.players[name].car:null;
+  if(!ar) return Object.assign({},s);
+  const apps=s.apps+ar.gp, wins=s.wins+ar.w;
+  return {g:s.g+ar.g,a:s.a+ar.a,apps:apps,wins:wins,winPct:apps?Math.round(wins/apps*100):0,
+    mvpAtk:s.mvpAtk+ar.mvpA,mvpMid:s.mvpMid+ar.mvpM,mvpDef:s.mvpDef+ar.mvpD,
+    bestStreak:s.bestStreak,lowConc:s.lowConc,tightWins:s.tightWins};
+}
 function openProfile(idx){
   const p=players[idx]; if(!p)return;
   renderProfile(p.name);
@@ -1287,7 +1191,7 @@ function profileStats(name){
   return {g,a,apps,wins,draws,winPct,mvpAtk,mvpMid,mvpDef,lowConc,tightWins,bestStreak};
 }
 function renderProfile(name){
-  const p=pById(name); if(!p)return;
+  const p=pById(name); if(!p)return; profileName=name;
   const s=profileStats(name);
   const tl=playerMatchTimeline(name);
   const badges=computeBadges();
@@ -1303,72 +1207,57 @@ function renderProfile(name){
   h+='<div onclick="go(\'squad\',document.querySelectorAll(\'.nav .nb\')[3])" style="font-size:13px;color:var(--txt2);margin-bottom:14px;cursor:pointer;">\u2039 Squad</div>';
 
   // header
-  h+='<div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">'
+  const tier=p.tier||tierOfRating(p.ability);
+  h+='<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">'
     +'<div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--lime),var(--lime2));display:flex;align-items:center;justify-content:center;font-family:\'Anton\',sans-serif;font-size:21px;color:#0c1109;flex-shrink:0;">'+initials+'</div>'
     +'<div style="flex:1;min-width:0;"><div style="font-family:\'Anton\',sans-serif;font-size:23px;color:var(--txt);line-height:1;">'+name+'</div>'
-    +'<div style="margin-top:5px;"><span style="background:var(--ink);border:.5px solid var(--line2);padding:2px 8px;border-radius:5px;color:var(--lime);font-weight:600;font-size:11px;">'+p.pos+'</span></div></div>'
-    +'<div style="text-align:right;"><div style="font-family:\'Anton\',sans-serif;font-size:28px;color:var(--lime);line-height:1;">'+Math.round(p.ability)+'</div><div style="font-size:9px;color:var(--txt2);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;">Ability</div>'
+    +'<div style="margin-top:6px;display:flex;gap:6px;align-items:center;"><span class="tpill t'+tier+'">T'+tier+'</span><span style="background:var(--ink);border:.5px solid var(--line2);padding:2px 8px;border-radius:5px;color:var(--txt2);font-weight:600;font-size:10px;">'+p.pos+'</span></div></div>'
+    +'<div style="text-align:right;"><div style="font-family:\'Anton\',sans-serif;font-size:30px;color:var(--lime);line-height:1;">'+Math.round(p.ability)+'</div><div style="font-size:9px;color:var(--txt2);text-transform:uppercase;letter-spacing:.03em;margin-top:2px;">Rating \u00b7 <span style="color:var(--lime)">peak '+Math.round(p.peak||p.ability)+'</span></div>'
     +'<div style="font-size:11px;color:'+fc+';font-weight:600;margin-top:3px;">Form '+fv+'</div></div>'
     +'</div>';
+  // Season / Career toggle
+  h+='<div class="seg" style="margin-bottom:12px;"><div class="segb'+(profileMode==='season'?' on':'')+'" onclick="setProfileMode(\'season\')">Season 2</div><div class="segb'+(profileMode==='career'?' on':'')+'" onclick="setProfileMode(\'career\')">Career</div></div>';
 
   // organizer-only edit button
   h+='<button class="btn btn-ghost btn-full organizer-only" style="margin-bottom:14px;" onclick="openEditPlayer('+players.indexOf(p)+')">Edit player</button>';
 
   function mcell(big,label,sub){return '<div style="flex:1;min-width:72px;"><div style="font-family:\'Anton\',sans-serif;font-size:24px;color:var(--txt);line-height:1;">'+big+'</div><div style="font-size:9.5px;color:var(--txt2);margin-top:4px;text-transform:uppercase;letter-spacing:.03em;">'+label+'</div>'+(sub?'<div style="font-size:9px;color:var(--txt3);margin-top:1px;">'+sub+'</div>':'')+'</div>';}
 
-  // Season totals (universal)
-  h+='<div class="card"><div class="ch"><span class="dot"></span>Season totals</div><div style="display:flex;gap:10px;">'
-    +mcell(s.g,'Goals','')+mcell(s.a,'Assists','')+mcell(s.winPct+'%','Win rate','')+'</div></div>';
-
-  // Position-specific metrics
+  // scope-driven stats (season vs career)
+  const st = profileMode==='career'?careerStats(name):s;
+  const scopeLabel = profileMode==='career'?'Career':'Season 2';
+  h+='<div class="card"><div class="ch"><span class="dot"></span>'+scopeLabel+' totals</div><div style="display:flex;gap:10px;">'
+    +mcell(st.g,'Goals','')+mcell(st.a,'Assists','')+mcell(st.winPct+'%','Win rate','')+'</div></div>';
+  const mvpTotal=st.mvpAtk+st.mvpMid+st.mvpDef;
+  const sbits=[];if(st.mvpAtk)sbits.push(st.mvpAtk+' ATK');if(st.mvpMid)sbits.push(st.mvpMid+' MID');if(st.mvpDef)sbits.push(st.mvpDef+' DEF');
+  const mvpSub=sbits.join(' \u00b7 ');
+  const perGame=st.apps?((st.g+st.a)/st.apps).toFixed(1):'0';
   let pm='';
-  const perGame=s.apps?((s.g+s.a)/s.apps).toFixed(1):'0';
-  // Total MVPs across all roles (players rotate positions), with a small split sub-label
-  const mvpTotal=s.mvpAtk+s.mvpMid+s.mvpDef;
-  const splitBits=[];if(s.mvpAtk)splitBits.push(s.mvpAtk+' ATK');if(s.mvpMid)splitBits.push(s.mvpMid+' MID');if(s.mvpDef)splitBits.push(s.mvpDef+' DEF');
-  const mvpSub=splitBits.length?splitBits.join(' \u00b7 '):'';
   if(p.pos==='FWD'){
-    pm=mcell(perGame,'G+A / game','')+mcell(mvpTotal,'MVP awards',mvpSub)+mcell(s.bestStreak,'Best scoring streak',s.bestStreak?s.bestStreak+' games':'')+mcell(s.apps,'Games','');
+    pm=mcell(perGame,'G+A / game','')+mcell(mvpTotal,'MVP awards',mvpSub)+mcell(st.apps,'Games','');
   } else if(p.pos==='MID'){
-    const apg=s.apps?(s.a/s.apps).toFixed(1):'0';
-    pm=mcell(apg,'Assists / game','')+mcell(mvpTotal,'MVP awards',mvpSub)+mcell(s.g+s.a,'Goal+assist','')+mcell(s.apps,'Games','');
-  } else { // DEF / GK
-    pm=mcell(mvpTotal,'MVP awards',mvpSub)+mcell(s.lowConc,'Low-conceded',' \u22643 against')+mcell(s.apps,'Games','');
-  }
-  h+='<div class="card"><div class="ch"><span class="dot"></span>'+(p.pos==='FWD'?'Forward':p.pos==='MID'?'Midfield':'Defender')+' metrics</div><div style="display:flex;flex-wrap:wrap;gap:16px 10px;">'+pm+'</div></div>';
-
-  // Ability trend
-  if(hist.length>=2){
-    h+='<div class="card"><div class="ch"><span class="dot"></span>Ability trend</div><div style="display:flex;align-items:center;gap:14px;">'
-      +sparkline(hist,150,40)
-      +'<div style="font-size:11px;color:var(--txt2);">'+Math.round(hist[0])+' \u2192 '+Math.round(hist[hist.length-1])+'<br><span style="color:'+(hist[hist.length-1]>=hist[0]?'var(--lime)':'#ff7a7a')+';font-weight:600;">'+(hist[hist.length-1]>=hist[0]?'+':'')+(hist[hist.length-1]-hist[0]).toFixed(1)+'</span> over '+(hist.length-1)+' games</div></div></div>';
+    const apg=st.apps?(st.a/st.apps).toFixed(1):'0';
+    pm=mcell(apg,'Assists / game','')+mcell(mvpTotal,'MVP awards',mvpSub)+mcell(st.g+st.a,'Goal+assist','')+mcell(st.apps,'Games','');
   } else {
-    h+='<div class="card"><div class="ch"><span class="dot"></span>Ability trend</div><div style="font-size:11px;color:var(--txt3);padding:4px 0;">Plays a few games to build a trend.</div></div>';
+    pm=mcell(mvpTotal,'MVP awards',mvpSub)+mcell(st.lowConc,'Low-conceded',' \u22643 against')+mcell(st.apps,'Games','');
   }
+  h+='<div class="card"><div class="ch"><span class="dot"></span>'+(p.pos==='FWD'?'Forward':p.pos==='MID'?'Midfield':'Defender')+' metrics <span class="right">'+scopeLabel.toLowerCase()+'</span></div><div style="display:flex;flex-wrap:wrap;gap:16px 10px;">'+pm+'</div></div>';
 
-  // Trophy cabinet — shelf with racks + tier-coloured aura glow
+  // Season trajectory (peak / low)
+  h+='<div class="card"><div class="ch"><span class="dot"></span>Season trajectory</div>';
+  if(hist.length>=2){
+    h+='<div style="display:flex;align-items:center;gap:14px;">'+sparkline(hist,150,40)
+      +'<div style="font-size:11px;color:var(--txt2);line-height:1.7;">Seed '+Math.round(hist[0])+' \u2192 <b style="color:var(--lime)">'+Math.round(p.ability)+'</b><br>Peak <b style="color:var(--lime)">'+Math.round(p.peak||p.ability)+'</b> \u00b7 Low '+Math.round(p.low!=null?p.low:hist[0])+'</div></div>';
+  } else {
+    h+='<div style="font-size:11px;color:var(--txt3);padding:4px 0;">Plays a few games to build a trajectory. Season starts at seed '+Math.round(p.seed||p.ability)+'.</div>';
+  }
+  h+='</div>';
+
+  // Trophy cabinet
   if(myBadges.length){
-    // sort by tier (1 best first), group 3 per rack
-    const sorted=myBadges.slice().sort((a,b)=>tierOf(a)-tierOf(b));
-    function shelfMedal(k){
-      const tc=tierColors(k);
-      return '<div style="display:flex;flex-direction:column;align-items:center;gap:5px;width:33.33%;">'
-        +'<div style="position:relative;display:flex;align-items:center;justify-content:center;width:58px;height:58px;">'
-        +'<div style="position:absolute;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,'+tc.ring+'44,'+tc.ring+'00 70%);filter:blur(3px);"></div>'
-        +svgB(k,50)+'</div>'
-        +'<div style="font-size:8.5px;color:var(--txt2);text-align:center;line-height:1.15;max-width:78px;">'+badgeTitle(k)+'</div></div>';
-    }
-    let racks='';
-    for(let i=0;i<sorted.length;i+=3){
-      const group=sorted.slice(i,i+3);
-      const medals=group.map(shelfMedal).join('');
-      racks+='<div style="margin-bottom:6px;">'
-        +'<div style="display:flex;justify-content:'+(group.length<3?'space-around':'space-between')+';align-items:flex-end;padding:0 4px 8px;min-height:70px;">'+medals+'</div>'
-        +'<div style="height:1px;background:linear-gradient(90deg,transparent,rgba(182,255,61,.4),transparent);"></div>'
-        +'<div style="height:6px;background:linear-gradient(180deg,rgba(182,255,61,.06),transparent);"></div>'
-        +'</div>';
-    }
-    h+='<div class="card"><div class="ch"><span class="dot"></span>Trophy cabinet <span class="right">'+myBadges.length+' held</span></div>'+racks+'</div>';
+    let rows='';
+    myBadges.forEach(k=>{rows+='<div style="display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:.5px solid var(--line2);">'+svgB(k,34)+'<div style="font-size:12.5px;font-weight:700;color:var(--txt);">'+badgeTitle(k)+'</div></div>';});
+    h+='<div class="card"><div class="ch"><span class="dot"></span>Trophy cabinet <span class="right">'+myBadges.length+' held</span></div>'+rows+'</div>';
   } else {
     h+='<div class="card"><div class="ch"><span class="dot"></span>Trophy cabinet</div><div style="font-size:11px;color:var(--txt3);padding:4px 0;">No badges yet \u2014 keep playing to earn them.</div></div>';
   }
@@ -1395,9 +1284,7 @@ function renderProfile(name){
           +'<div style="font-size:11px;color:var(--txt2);margin-top:3px;font-style:italic;">'+bits.join(', ')+'</div>'
         +'</div>'
         +'<div style="flex-shrink:0;text-align:right;font-size:10.5px;line-height:1.6;min-width:88px;">'
-          +'<div><span style="color:var(--txt3);">Ability</span> '+delta(r.dAbility)+'</div>'
-          +'<div><span style="color:var(--txt3);">MVP pts</span> '+delta(r.mvpPts)+'</div>'
-          +'<div><span style="color:var(--txt3);">Form</span> '+delta(r.dForm)+'</div>'
+          +'<div><span style="color:var(--txt3);">Rating</span> '+delta(r.dRating)+'</div>'
         +'</div>'
       +'</div>';
     });
@@ -1426,11 +1313,12 @@ function renderSquad(){
     const bH=bs.length?'<span class="badges-inline">'+bs.map(k=>svgA(k,14,'var(--lime)')).join('')+'</span>':'';
     const series=hist[p.name]||[];
     const spark=series.length>=2?sparkline(series,50,20):'<span class="spark-empty">\u2014</span>';
+    const tier=p.tier||tierOfRating(p.ability);
+    const peakStr=(p.peak>p.ability+0.4)?'\u2191'+Math.round(p.peak):'';
     return '<div class="prow" onclick="openProfile('+idx+')"><div class="pst '+(p.status==='active'?'a':'i')+'"></div>'
       +'<span class="pnm">'+p.name+bH+'</span>'
-      +'<span class="pos">'+p.pos+'</span>'
-      +'<span class="abil">'+Math.round(p.ability)+'</span>'
-      +'<span class="formbadge '+fc+'">'+fv+'</span>'
+      +'<span class="tpill t'+tier+'">T'+tier+'</span>'
+      +'<span class="ratecell"><span class="abil">'+Math.round(p.ability)+'</span>'+(peakStr?'<span class="peak">'+peakStr+'</span>':'')+'</span>'
       +'<span class="sparkwrap">'+spark+'</span>'
       +'</div>';
   }).join('');
@@ -1463,7 +1351,7 @@ function showLogPick(){
 }
 function openLoggedMatch(idx){
   const g=games[idx];if(!g)return;
-  activeLogSession={week:g.week,date:g.date,teamA:g.teamA||[],teamB:g.teamB||[],editingIdx:idx,guests:g.guests||[]};
+  activeLogSession={week:g.week,date:g.date,teamA:g.teamA||[],teamB:g.teamB||[],editingIdx:idx};
   document.getElementById('log-pick').style.display='none';
   document.getElementById('log-form').style.display='block';
   document.getElementById('log-sub').textContent='Editing: '+g.week+' \u00b7 '+g.date;
@@ -1502,7 +1390,7 @@ function openSession(id){
   buildLogGrids(activeLogSession.teamA.concat(activeLogSession.teamB));
 }
 function startQuickLog(){
-  activeLogSession={quick:true,week:'Quick log',date:new Date().toISOString().split('T')[0],teamA:[...avail],teamB:[],guests:[]};
+  activeLogSession={quick:true,week:'Quick log',date:new Date().toISOString().split('T')[0],teamA:[...avail],teamB:[]};
   document.getElementById('log-pick').style.display='none';
   document.getElementById('log-form').style.display='block';
   document.getElementById('log-sub').textContent='Quick log (teams not tracked)';
@@ -1635,11 +1523,11 @@ function saveMatch(){
   const teamA=activeLogSession.teamA,teamB=activeLogSession.teamB;
   if(activeLogSession.editingIdx!==undefined){
     const existing=games[activeLogSession.editingIdx];
-    Object.assign(existing,{sa,sb,goals,mvpAtk,mvpMid,mvpDef,fatigue:[...fatSet],arguments:[...argSet],lateArrivals:[...lateSet],moments:momentsLogged.slice(),guests:(activeLogSession.guests||[]).slice()});
+    Object.assign(existing,{sa,sb,goals,mvpAtk,mvpMid,mvpDef,fatigue:[...fatSet],arguments:[...argSet],lateArrivals:[...lateSet],moments:momentsLogged.slice()});
     recomputeAllRatings();
     toast('Match updated');
   } else {
-    const game={week:activeLogSession.week,date:activeLogSession.date,sa,sb,goals,mvpAtk,mvpMid,mvpDef,fatigue:[...fatSet],arguments:[...argSet],lateArrivals:[...lateSet],moments:momentsLogged.slice(),teamA,teamB,guests:(activeLogSession.guests||[]).slice(),ts:Date.now()};
+    const game={week:activeLogSession.week,date:activeLogSession.date,sa,sb,goals,mvpAtk,mvpMid,mvpDef,fatigue:[...fatSet],arguments:[...argSet],lateArrivals:[...lateSet],moments:momentsLogged.slice(),teamA,teamB,ts:Date.now()};
     games.push(game);
     if(!activeLogSession.quick){const sObj=sessions.find(s=>s.teamA===teamA||(s.teamA&&s.teamA.length===teamA.length&&s.teamA.every((n,i)=>n===teamA[i])));if(sObj){sObj.logged=true;sObj.result={sa,sb};}else if(activeLogSession.logged!==undefined){activeLogSession.logged=true;activeLogSession.result={sa,sb};}}
     recomputeAllRatings();
@@ -1666,13 +1554,7 @@ function computeStats(){
   const links={};
   const gms=gamesInRange();
   gms.forEach(g=>{
-    const gIsGuest=n=>isGuestInGame(n,g);
-    (g.goals||[]).forEach(go=>{
-      if(!gIsGuest(go.scorer)&&goal[go.scorer]!==undefined)goal[go.scorer]++;
-      if(go.assist&&!gIsGuest(go.assist)&&assist[go.assist]!==undefined)assist[go.assist]++;
-      // partnership link only if BOTH ends are real players
-      if(go.assist&&!gIsGuest(go.assist)&&!gIsGuest(go.scorer)){const k=go.assist+' \u2192 '+go.scorer;links[k]=(links[k]||0)+1;}
-    });
+    (g.goals||[]).forEach(go=>{if(goal[go.scorer]!==undefined)goal[go.scorer]++;if(go.assist&&assist[go.assist]!==undefined)assist[go.assist]++;if(go.assist){const k=go.assist+' \u2192 '+go.scorer;links[k]=(links[k]||0)+1;}});
     if(g.mvpAtk&&mvpByType[g.mvpAtk])mvpByType[g.mvpAtk].atk++;
     if(g.mvpMid&&mvpByType[g.mvpMid])mvpByType[g.mvpMid].mid++;
     if(g.mvpDef&&mvpByType[g.mvpDef])mvpByType[g.mvpDef].def++;
@@ -1691,41 +1573,16 @@ function renderOv(){
   const tg=gms.reduce((s,g)=>s+g.sa+g.sb,0);
   const aw=gms.filter(g=>g.sa>g.sb).length,bw=gms.filter(g=>g.sb>g.sa).length,dr=gms.filter(g=>g.sa===g.sb).length;
 
-  // ===== Per-game deltas for the latest match (replay up to N-1, snapshot, apply Nth) =====
+  // ===== Per-game deltas for the latest match (from cached replay) =====
   const allSorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));
   const latest=allSorted[allSorted.length-1];
-  // snapshot helper: compute ability+form+streak state after applying a list of matches from seeds
-  function stateAfter(matchList){
-    const st={};players.forEach(p=>{st[p.name]={ability:STAR2AB[p.star],form:0,games:0,streak:0,pos:p.pos};});
-    matchList.forEach(m=>{
-      const inv={};(m.goals||[]).forEach(g=>{if(g.scorer)inv[g.scorer]=(inv[g.scorer]||0)+1;if(g.assist)inv[g.assist]=(inv[g.assist]||0)+1;});
-      const mvpType={};if(m.mvpAtk)mvpType[m.mvpAtk]='atk';if(m.mvpMid)mvpType[m.mvpMid]='mid';if(m.mvpDef)mvpType[m.mvpDef]='def';
-      const playing=new Set((m.teamA||[]).concat(m.teamB||[]));
-      players.forEach(p=>{
-        const s=st[p.name];
-        if(!playing.has(p.name)){s.form=updateForm({form:s.form,played:false});return;}
-        const involvements=inv[p.name]||0;
-        const won=((m.teamA||[]).includes(p.name)&&m.sa>m.sb)||((m.teamB||[]).includes(p.name)&&m.sb>m.sa);
-        const gotMVP=!!mvpType[p.name];
-        const d=abilityDelta({ability:s.ability,involvements,gotMVP,mvpType:mvpType[p.name],gamesPlayed:s.games,won,conceded:((m.teamA||[]).includes(p.name)?m.sb:m.sa),position:p.pos,streak:s.streak});
-        s.ability=Math.max(0,Math.min(95,s.ability+d));
-        const nf=updateForm({form:s.form,involvements,ability:s.ability,gotMVP,played:true,position:p.pos,conceded:((m.teamA||[]).includes(p.name)?m.sb:m.sa)});
-        s.streak=nf>0?(s.streak+1):0;s.form=nf;s.games++;
-      });
-    });
-    return st;
-  }
-  const before=stateAfter(allSorted.slice(0,-1));
-  const after=stateAfter(allSorted);
-
-  // form gain & ability gain from the latest match only
+  ensureReplay();
   const latestPlayers=new Set((latest.teamA||[]).concat(latest.teamB||[]));
-  const deltas=[...latestPlayers].map(n=>({
-    name:n,
-    formGain:(after[n]?after[n].form:0)-(before[n]?before[n].form:0),
-    abFrom:before[n]?before[n].ability:STAR2AB[(pById(n)||{star:3}).star],
-    abTo:after[n]?after[n].ability:0
-  })).filter(d=>pById(d.name));
+  const deltas=[...latestPlayers].map(n=>{
+    const s=REPLAY[n]; const tl=(s&&s.timeline&&s.timeline.length)?s.timeline[s.timeline.length-1]:null;
+    const dR=tl?tl.dRating:0;
+    return {name:n, formGain:dR, abFrom:(s?+(s.ability-dR).toFixed(1):0), abTo:(s?+s.ability.toFixed(1):0)};
+  }).filter(d=>pById(d.name));
 
   // On Fire: top 3 by form gain (with quick perf detail)
   const latestInv={},latestAst={};(latest.goals||[]).forEach(g=>{if(g.scorer)latestInv[g.scorer]=(latestInv[g.scorer]||0)+1;if(g.assist)latestAst[g.assist]=(latestAst[g.assist]||0)+1;});
@@ -1811,9 +1668,9 @@ function renderOv(){
   h+='</div>';
   h+='</div>';
 
-  // ===== TOP MOMENTS (if any logged on latest game) =====
+  // ===== MOMENTS OF THE MATCH (if any logged on latest game) =====
   if(latest.moments&&latest.moments.length){
-    h+='<div class="card"><div class="ch"><span class="dot"></span>Top Moments</div>';
+    h+='<div class="card"><div class="ch"><span class="dot"></span>Moments of the match</div>';
     latest.moments.forEach(function(mm,mi){
       const parts=mm.tag.split(' ');const em=parts[0];const tagName=parts.slice(1).join(' ');
       const brd=mi<latest.moments.length-1?'border-bottom:.5px solid var(--line2);':'';
@@ -1825,7 +1682,7 @@ function renderOv(){
     h+='</div>';
   }
 
-  // ===== ENGINE'S VERDICT (On Fire reframed + Defensive Masterclass) =====
+  // ===== ENGINE'S VERDICT (On Fire reframed + Stock Riser + Defensive Masterclass) =====
   h+='<div class="card"><div class="ch"><span class="dot"></span>Engine\'s verdict <span class="right">form &amp; ratings</span></div>';
   if(onFire.length){
     h+='<div style="font-size:11px;color:var(--txt2);font-weight:600;letter-spacing:.04em;margin-bottom:6px;">\ud83d\udd25 ON FIRE</div>';
@@ -1835,7 +1692,9 @@ function renderOv(){
       h+='<div style="display:flex;align-items:center;padding:5px 0;font-size:13px;"><span style="font-weight:600;flex:1;">'+d.name+'</span><span style="color:var(--txt2);font-size:11.5px;">'+bits.join(' \u00b7 ')+'</span></div>';
     });
   }
-  // Stock riser line removed for now (re-add when Squad page returns to viewer mode).
+  if(riser){
+    h+='<div style="margin-top:9px;padding-top:9px;border-top:.5px solid var(--line2);font-size:13px;display:flex;align-items:center;"><span style="flex:1;"><b style="color:var(--lime)">\ud83d\udcc8 Stock riser:</b> '+riser.name+'</span><span style="color:var(--txt2);font-size:11.5px;">'+Math.round(riser.abFrom)+' \u2192 '+Math.round(riser.abTo)+' (+'+(riser.abTo-riser.abFrom).toFixed(1)+')</span></div>';
+  }
   if(droughtBreakers.length){
     droughtBreakers.forEach(d=>{
       h+='<div style="margin-top:7px;font-size:12.5px;background:rgba(255,194,75,.1);border:.5px solid rgba(255,194,75,.25);border-radius:var(--rs);padding:8px 10px;color:#f0d586;">\u2b50 <b>'+d.name+'</b> ended a '+d.gap+'-game goal drought!</div>';
@@ -1846,22 +1705,28 @@ function renderOv(){
   }
   h+='</div>';
 
-  // ===== CARD 2: MATCHDAY MVPS (latest match only) =====
-  h+='<div class="card"><div class="ch"><span class="dot"></span>Matchday MVPs <span class="right">this match</span></div>';
-  const mvpRows=[];
-  function mdMvpRow(name,roleLabel,cls){ return '<div class="lbrow"><span class="nm">'+name+'</span><span style="margin-right:auto;margin-left:8px;"><span class="toptag '+cls+'">'+roleLabel+'</span></span></div>'; }
-  if(latest.mvpAtk)mvpRows.push(mdMvpRow(latest.mvpAtk,'ATK',''));
-  if(latest.mvpMid)mvpRows.push(mdMvpRow(latest.mvpMid,'MID','a'));
-  if(latest.mvpDef)mvpRows.push(mdMvpRow(latest.mvpDef,'DEF','b'));
-  if(!mvpRows.length)h+='<div class="empty">No MVPs recorded for this match</div>';
-  else h+=mvpRows.join('');
+  // ===== CARD 2: MATCHDAY MVPS (all-time tally) =====
+  const mvpTally={};players.forEach(p=>{mvpTally[p.name]={atk:0,mid:0,def:0,total:0,wins:0,apps:0};});
+  allSorted.forEach(m=>{
+    if(m.mvpAtk&&mvpTally[m.mvpAtk]){mvpTally[m.mvpAtk].atk++;mvpTally[m.mvpAtk].total++;}
+    if(m.mvpMid&&mvpTally[m.mvpMid]){mvpTally[m.mvpMid].mid++;mvpTally[m.mvpMid].total++;}
+    if(m.mvpDef&&mvpTally[m.mvpDef]){mvpTally[m.mvpDef].def++;mvpTally[m.mvpDef].total++;}
+    const playing=(m.teamA||[]).concat(m.teamB||[]);const winners=m.sa>m.sb?(m.teamA||[]):m.sb>m.sa?(m.teamB||[]):[];
+    playing.forEach(n=>{if(mvpTally[n])mvpTally[n].apps++;});winners.forEach(n=>{if(mvpTally[n])mvpTally[n].wins++;});
+  });
+  const mvpRanked=Object.entries(mvpTally).filter(([,v])=>v.total>0).sort((a,b)=>b[1].total-a[1].total||(b[1].wins/Math.max(1,b[1].apps))-(a[1].wins/Math.max(1,a[1].apps)));
+  function mvpRow(entry,i){const[n,v]=entry;const tags=[];if(v.atk)tags.push('<span class="toptag">ATK\u00d7'+v.atk+'</span>');if(v.mid)tags.push('<span class="toptag a">MID\u00d7'+v.mid+'</span>');if(v.def)tags.push('<span class="toptag b">DEF\u00d7'+v.def+'</span>');return '<div class="lbrow"><span class="rank">'+(i+1)+'</span><span class="nm">'+n+'</span><span style="display:flex;gap:3px;margin-right:auto;">'+tags.join('')+'</span><span class="val" style="color:var(--lime)">'+v.total+'</span></div>';}
+  const mvpChev=mvpRanked.length>5?'<button onclick="togglePlCard(\'mvptally\')" id="mvptally-btn" style="margin-left:auto;background:none;border:none;color:var(--lime);cursor:pointer;font-size:14px;padding:0;">\u25be</button>':'';
+  h+='<div class="card"><div class="ch"><span class="dot"></span>Matchday MVPs <span class="right">all-time awards</span>'+mvpChev+'</div>';
+  if(!mvpRanked.length)h+='<div class="empty">No MVP awards yet</div>';
+  else{
+    h+=mvpRanked.slice(0,5).map((e,i)=>mvpRow(e,i)).join('');
+    if(mvpRanked.length>5)h+='<div id="mvptally" style="display:none;">'+mvpRanked.slice(5).map((e,i)=>mvpRow(e,i+5)).join('')+'</div>';
+  }
   h+='</div>';
 
-  // ===== SEASON STATS section header =====
-  h+='<div style="display:flex;align-items:center;gap:9px;margin:22px 2px 12px;"><span style="font-family:\'Anton\',sans-serif;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--txt);">Season stats</span><span style="font-size:10px;color:var(--txt3);">'+(timeRange==='l10'?'last 10 games':'all-time')+'</span><div style="flex:1;height:.5px;background:var(--line2);"></div></div>';
-
-  // ===== CARD 3: THE TROPHY ROOM (respects time toggle) =====
-  const tr=computeTrophyRoom(gms);
+  // ===== CARD 3: THE TROPHY ROOM (all badges) =====
+  const tr=computeTrophyRoom();
   h+='<div class="card"><div class="ch"><span class="dot"></span>The trophy room <span class="right">badge holders</span></div>';
   if(!tr.length)h+='<div class="empty">Badges unlock as you log games</div>';
   else tr.forEach(t=>{
@@ -1938,16 +1803,7 @@ function renderPl(){
     if(!e.length)h+=emptyCard('Assists','No assists recorded yet');
     else{const mx=e[0][1];const rows=e.map(([n,v],i)=>{const pg=s.apps[n]>=3?' <span class="pergame">('+(v/s.apps[n]).toFixed(1)+'/g)</span>':'';return row(i+1,n,v/mx*100,'var(--amber)',v+pg);});h+=lbCard('Assists',rows);}
   }
-  // MVP AWARDS (cumulative for selected period — same formatting as Matchday MVPs tile)
-  if(!gms.length){h+=emptyCard('MVP awards','Log a match to start tracking MVPs');}
-  else{
-    const mvpAgg=Object.entries(s.mvpByType).map(([n,v])=>({n,atk:v.atk,mid:v.mid,def:v.def,total:v.atk+v.mid+v.def})).filter(x=>x.total>0).sort((a,b)=>b.total-a.total);
-    if(!mvpAgg.length)h+=emptyCard('MVP awards','No MVP awards yet');
-    else{
-      const rows=mvpAgg.map((x,i)=>{const tags=[];if(x.atk)tags.push('<span class="toptag">ATK\u00d7'+x.atk+'</span>');if(x.mid)tags.push('<span class="toptag a">MID\u00d7'+x.mid+'</span>');if(x.def)tags.push('<span class="toptag b">DEF\u00d7'+x.def+'</span>');return '<div class="lbrow"><span class="rank">'+(i+1)+'</span><span class="nm">'+x.n+'</span><span style="display:flex;gap:3px;margin-right:auto;margin-left:8px;">'+tags.join('')+'</span><span class="val" style="color:var(--lime)">'+x.total+'</span></div>';});
-      h+=lbCard('MVP awards',rows,timeRange==='l10'?'last 10 games':'all-time');
-    }
-  }
+  // (MVP awards card removed from Players page — now shown as Matchday MVPs on Overview)
   // WIN PARTICIPATION (donut gauges, top 5 + expand)
   const winEl=Object.entries(s.wins).filter(([n,v])=>v>0&&s.apps[n]>=3);
   if(!winEl.length){h+=emptyCard('Win participation','Needs players with 3+ appearances','3-game minimum');}
@@ -2180,7 +2036,26 @@ function renderMVPRace(){
 }
 
 // ===== SETTINGS / DATA =====
-function renderSettings(){renderCons();renderMatchHistory();}
+function renderSettings(){renderSeasonInfo();renderCons();renderMatchHistory();}
+function renderSeasonInfo(){
+  const gc=document.getElementById('season-games'); if(gc)gc.textContent=games.length+' game'+(games.length!==1?'s':'')+' this season';
+  const el=document.getElementById('season-info'); if(!el)return;
+  const A=(typeof SEASON1_ARCHIVE!=='undefined')?SEASON1_ARCHIVE:null;
+  let h='<div style="font-size:12.5px;color:var(--txt);font-weight:600;margin-bottom:2px;">Season 2 \u00b7 in progress</div>';
+  h+='<div style="font-size:11px;color:var(--txt2);line-height:1.6;margin-bottom:12px;">Ratings reset to tier seeds at season start and climb from there. The live data file holds only this season\u2019s games.</div>';
+  if(A){
+    const aw=A.awards;
+    h+='<div style="border-top:.5px solid var(--line2);padding-top:10px;"><div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">\ud83d\udce6 '+A.season+' \u00b7 archived ('+A.games+' games)</div>';
+    const rows=[['\ud83e\udd47 Golden Boot',aw.goldenBoot.who,aw.goldenBoot.val+' goals'],
+      ['\ud83d\udc51 Playmaker',aw.playmaker.who,aw.playmaker.val+' assists'],
+      ['\u2b50 Player of the Season',aw.pos.who,''],
+      ['\ud83d\udee1\ufe0f Best Defender',aw.bestDef.who,''],
+      ['\ud83e\uddbe Iron Man',aw.ironMan.who,aw.ironMan.val+'/'+A.games]];
+    rows.forEach(r=>{h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:11.5px;"><span style="flex:1;color:var(--txt2);">'+r[0]+'</span><span style="font-weight:700;color:var(--lime);">'+r[1]+'</span>'+(r[2]?'<span style="color:var(--txt3);font-size:10px;min-width:56px;text-align:right;">'+r[2]+'</span>':'')+'</div>';});
+    h+='</div>';
+  }
+  el.innerHTML=h;
+}
 function renderMatchHistory(){
   const el=document.getElementById('match-history-list');
   document.getElementById('mh-count').textContent=games.length+' game'+(games.length!==1?'s':'');
@@ -2232,30 +2107,6 @@ function viewerError(msg){
   e.innerHTML='<div style="font-family:\'Anton\',sans-serif;font-size:22px;color:var(--lime);margin-bottom:12px;">SQUAD FC</div>'+msg;
   document.body.innerHTML='';document.body.appendChild(e);
 }
-
-// ===== RESTORE-FROM-PUBLISHED safety net (organizer) =====
-let _restorePayload=null;
-function maybeOfferRestore(){
-  // Only when this device is genuinely fresh (no saved keys at all), not when user deliberately cleared.
-  var fresh = !localStorage.getItem(K.g) && !localStorage.getItem(K.p);
-  if(!fresh) return;
-  fetch('data.json?t='+Date.now()).then(function(r){ if(!r.ok) throw new Error('none'); return r.json(); })
-    .then(function(d){
-      if(d && Array.isArray(d.games) && d.games.length){
-        _restorePayload=d;
-        var when=(d._meta&&d._meta.published)?d._meta.published:'a previous publish';
-        document.getElementById('restore-info').textContent=d.games.length+' game'+(d.games.length>1?'s':'')+' \u00b7 published '+when;
-        openM('m-restore');
-      }
-    }).catch(function(){ /* no backup, stay fresh silently */ });
-}
-function doRestore(){
-  if(_restorePayload){ applyLoadedData(_restorePayload); saveAll(); }
-  closeM('m-restore');
-  renderPlan();
-  toast('Data restored');
-}
-
 function bootstrap(){
   if(VIEWER){
     // hide edit-only tabs immediately
@@ -2271,33 +2122,11 @@ function bootstrap(){
       viewerError('No squad data has been published yet.<br>Check back once the organiser shares an update.');
     });
   } else {
+    recomputeAllRatings();
     renderPlan();
-    maybeOfferRestore();
   }
 }
-
-// (viewport height now handled by CSS position:fixed; bottom:0 + safe-area)
-
 bootstrap();
-
-if(new URLSearchParams(location.search).get('debug')==='1'){
-  window.addEventListener('load',function(){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;left:6px;top:120px;z-index:99999;background:rgba(0,0,0,.9);color:#b6ff3d;font:11px/1.4 monospace;padding:8px;border:1px solid #b6ff3d;border-radius:8px;';
-    function r(n){return Math.round(n);}
-    function upd(){
-      var app=document.querySelector('.app'),nav=document.querySelector('.nav'),scr=document.querySelector('.screen.on');
-      d.innerHTML='innerH '+r(window.innerHeight)+'<br>vv '+(window.visualViewport?r(window.visualViewport.height):'-')+
-      '<br>appH '+(app?r(app.getBoundingClientRect().height):'-')+'<br>appBot '+(app?r(app.getBoundingClientRect().bottom):'-')+
-      '<br>navBot '+(nav?r(nav.getBoundingClientRect().bottom):'-')+'<br>navH '+(nav?r(nav.getBoundingClientRect().height):'-')+
-      '<br>navPadB '+(nav?getComputedStyle(nav).paddingBottom:'-')+'<br>scrBot '+(scr?r(scr.getBoundingClientRect().bottom):'-');
-    }
-    upd();document.body.appendChild(d);setInterval(upd,400);
-  });
-}
-
-
-
 </script>
 </body>
 </html>
