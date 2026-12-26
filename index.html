@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Squad FC">
@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--txt);font-family:'Inter Tight',system-ui,sans-serif;}
-.app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);box-sizing:border-box;}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
 .screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 15px 24px;min-height:0;}
 .screen.on{display:block;animation:fade .25s ease;}
 @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
@@ -50,7 +50,7 @@ textarea{resize:vertical;min-height:70px;}
 .chip{padding:9px 6px;border-radius:var(--rs);font-size:12px;font-weight:500;text-align:center;cursor:pointer;border:0.5px solid var(--line2);background:var(--ink);color:var(--txt2);transition:all .12s;user-select:none;}
 .chip.sel{background:rgba(182,255,61,.13);border-color:var(--lime2);color:var(--lime);}
 .chip.selR{background:rgba(255,93,93,.12);border-color:var(--red);color:var(--red);}
-.nav{display:flex;background:var(--ink2);border-top:0.5px solid var(--line);padding:7px 0 calc(7px + env(safe-area-inset-bottom,0px));flex-shrink:0;}
+.nav{display:flex;background:var(--ink2);border-top:0.5px solid var(--line);padding:10px 0 max(10px, env(safe-area-inset-bottom));flex-shrink:0;}
 .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;color:var(--txt3);padding:5px 0;}
 .nb.on{color:var(--lime);}
 .nb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
@@ -354,9 +354,9 @@ body.viewer .prow{ cursor:default; }
       </div>
     </div>
   </div>
-  <div style="display:flex;gap:9px;font-size:9.5px;color:var(--txt3);margin-bottom:8px;padding:0 4px;align-items:center;"><span style="flex:1;">PLAYER</span><span style="min-width:28px;text-align:center;">TIER</span><span style="min-width:42px;text-align:center;">RATING</span><span style="min-width:50px;text-align:center;">TREND</span></div>
+  <div style="display:flex;gap:9px;font-size:9.5px;color:var(--txt3);margin-bottom:8px;padding:0 4px;align-items:center;"><span style="flex:1;">PLAYER</span><span style="min-width:42px;text-align:center;">RATING</span><span style="min-width:30px;text-align:center;">FORM</span><span style="min-width:50px;text-align:center;">TREND</span></div>
   <div class="card"><div id="squad-list"></div></div>
-  <div style="font-size:11px;color:var(--txt3);text-align:center;padding:0 10px;line-height:1.6;"><b style="color:var(--lime);">Ability</b> is the engine number (0-95). <b style="color:var(--lime);">Form</b> is recent momentum. Emojis are PlayStyle badges earned from performance.</div>
+  <div style="font-size:11px;color:var(--txt3);text-align:center;padding:0 10px;line-height:1.6;"><b style="color:var(--lime);">Rating</b> is the engine number — players start at their tier seed and climb toward 100. <b style="color:var(--lime);">Form</b> is recent momentum. Emojis are PlayStyle badges earned from performance.</div>
 </div>
 
 <!-- LOG -->
@@ -405,7 +405,7 @@ body.viewer .prow{ cursor:default; }
 <!-- STATS -->
 <div class="screen" id="s-stats">
   <div class="hdr"><div class="kick">Stat<span class="thin">Lab</span></div><div class="sub" id="stats-sub">Performance over time</div></div>
-  <div class="seg"><div class="segb on" id="tr-all" onclick="setTimeRange('all')">All-time</div><div class="segb" id="tr-l10" onclick="setTimeRange('l10')">Last 10</div></div>
+  <div class="seg"><div class="segb on" id="tr-season" onclick="setTimeRange('season')">Current season</div><div class="segb" id="tr-career" onclick="setTimeRange('career')">Career</div></div>
   <div class="seg"><div class="segb on" id="st-ov" onclick="setStatTab('ov')">Overview</div><div class="segb" id="st-pl" onclick="setStatTab('pl')">Players</div><div class="segb" id="st-h2h" onclick="setStatTab('h2h')">Links</div><div class="segb" id="st-mvp" onclick="setStatTab('mvp')">MVP race</div></div>
   <div id="stat-ov"></div>
   <div id="stat-pl" style="display:none;"></div>
@@ -415,9 +415,8 @@ body.viewer .prow{ cursor:default; }
 
 <!-- SETTINGS -->
 <div class="screen" id="s-set">
-  <div class="hdr"><div class="kick">Set<span class="thin">tings</span></div><div class="sub">Constraints &amp; data</div></div>
-  <div class="card"><div class="ch"><span class="dot"></span>Season <span class="right" id="season-games"></span></div><div id="season-info"></div></div>
-  <div class="card"><div class="ch"><span class="dot"></span>Constraints</div><div id="con-list"></div><hr class="divr"><button class="btn btn-ghost btn-full" onclick="openAddCon()">+ Add constraint</button></div>
+  <div class="hdr"><div class="kick">Set<span class="thin">tings</span></div><div class="sub">Season &amp; data</div></div>
+  <div class="card"><div class="ch"><span class="dot"></span>Season <span class="right" id="season-games"></span></div><div id="season-info"></div><button class="btn btn-ghost btn-full organizer-only" style="margin-top:12px;" onclick="startNewSeason()">Start a new season</button></div>
   <div class="card"><div class="ch"><span class="dot"></span>Match history <span class="right" id="mh-count"></span></div><div id="match-history-list"></div></div>
   <div class="card organizer-only"><div class="ch"><span class="dot"></span>Publish to players <span class="right">read-only share</span></div><div style="font-size:11.5px;color:var(--txt2);line-height:1.5;margin-bottom:10px;">Copies your current data. Paste it into <b>data.json</b> in your GitHub repo and commit — players see the update at the view link.</div><button class="btn btn-lime btn-full" style="margin-bottom:8px;" onclick="publishData()">📤 Copy publish data</button><button class="btn btn-ghost btn-full" style="margin-bottom:8px;" onclick="openM('m-publish-help')">How to publish &amp; share link</button></div>
 <div class="card"><div class="ch"><span class="dot"></span>Data &amp; backup</div>
@@ -612,8 +611,11 @@ if(!VIEWER && localStorage.getItem('sqfc4-season')!=='2'){
 }
 // back-compat: ensure new fields exist
 players.forEach(p=>{if(p.streak===undefined)p.streak=0;if(p.seed===undefined)p.seed=seedOf(p.name);if(p.peak===undefined)p.peak=p.ability;if(p.tier===undefined)p.tier=tierOfRating(p.ability);});
+function buildCareerFromArchive(){const c={};if(typeof SEASON1_ARCHIVE!=='undefined'){for(const n in SEASON1_ARCHIVE.players){const a=SEASON1_ARCHIVE.players[n].car;c[n]={g:a.g,a:a.a,gp:a.gp,w:a.w,mvpA:a.mvpA,mvpM:a.mvpM,mvpD:a.mvpD};}}return c;}
+let CAREER=L('sqfc4-career',null)||buildCareerFromArchive();
+let seasonNum=+(localStorage.getItem('sqfc4-seasonnum')||2);
 let avail=new Set(L(K.a,players.filter(p=>p.status==='active').map(p=>p.name)));
-let squadTab='active',statTab='ov',timeRange='all',squadSort='ability';
+let squadTab='active',statTab='ov',timeRange='season',squadSort='ability';
 let mvpAtk=null,mvpMid=null,mvpDef=null,fatSet=new Set(),argSet=new Set(),lateSet=new Set(),momentsLogged=[];
 let vibeTags=L('sqfc4-vibetags',null)||['🚀 Worldie','🪄 Nutmeg','🎯 Assist of the Day','🕺 Skill Move','⚡ Pace Merchant','🫀 Engine of the Team','🧱 Last-Ditch Hero','🦁 Battled All Game','🧤 Great Save','🥅 Sitter Missed','😤 Captain Obvious Offside','🔁 Comeback Goal'];
 let curSplit=null,activeLogSession=null,picked=null;
@@ -1156,11 +1158,10 @@ let profileMode='season', profileName=null;
 function setProfileMode(m){profileMode=m;if(profileName)renderProfile(profileName);}
 function careerStats(name){
   const s=profileStats(name);
-  const ar=(typeof SEASON1_ARCHIVE!=='undefined'&&SEASON1_ARCHIVE.players[name])?SEASON1_ARCHIVE.players[name].car:null;
-  if(!ar) return Object.assign({},s);
-  const apps=s.apps+ar.gp, wins=s.wins+ar.w;
-  return {g:s.g+ar.g,a:s.a+ar.a,apps:apps,wins:wins,winPct:apps?Math.round(wins/apps*100):0,
-    mvpAtk:s.mvpAtk+ar.mvpA,mvpMid:s.mvpMid+ar.mvpM,mvpDef:s.mvpDef+ar.mvpD,
+  const c=(typeof CAREER!=='undefined'&&CAREER[name])?CAREER[name]:{g:0,a:0,gp:0,w:0,mvpA:0,mvpM:0,mvpD:0};
+  const apps=s.apps+c.gp, wins=s.wins+c.w;
+  return {g:s.g+c.g,a:s.a+c.a,apps:apps,wins:wins,winPct:apps?Math.round(wins/apps*100):0,
+    mvpAtk:s.mvpAtk+c.mvpA,mvpMid:s.mvpMid+c.mvpM,mvpDef:s.mvpDef+c.mvpD,
     bestStreak:s.bestStreak,lowConc:s.lowConc,tightWins:s.tightWins};
 }
 function openProfile(idx){
@@ -1216,7 +1217,7 @@ function renderProfile(name){
     +'<div style="font-size:11px;color:'+fc+';font-weight:600;margin-top:3px;">Form '+fv+'</div></div>'
     +'</div>';
   // Season / Career toggle
-  h+='<div class="seg" style="margin-bottom:12px;"><div class="segb'+(profileMode==='season'?' on':'')+'" onclick="setProfileMode(\'season\')">Season 2</div><div class="segb'+(profileMode==='career'?' on':'')+'" onclick="setProfileMode(\'career\')">Career</div></div>';
+  h+='<div class="seg" style="margin-bottom:12px;"><div class="segb'+(profileMode==='season'?' on':'')+'" onclick="setProfileMode(\'season\')">Current season</div><div class="segb'+(profileMode==='career'?' on':'')+'" onclick="setProfileMode(\'career\')">Career</div></div>';
 
   // organizer-only edit button
   h+='<button class="btn btn-ghost btn-full organizer-only" style="margin-bottom:14px;" onclick="openEditPlayer('+players.indexOf(p)+')">Edit player</button>';
@@ -1225,7 +1226,7 @@ function renderProfile(name){
 
   // scope-driven stats (season vs career)
   const st = profileMode==='career'?careerStats(name):s;
-  const scopeLabel = profileMode==='career'?'Career':'Season 2';
+  const scopeLabel = profileMode==='career'?'Career':'Current season';
   h+='<div class="card"><div class="ch"><span class="dot"></span>'+scopeLabel+' totals</div><div style="display:flex;gap:10px;">'
     +mcell(st.g,'Goals','')+mcell(st.a,'Assists','')+mcell(st.winPct+'%','Win rate','')+'</div></div>';
   const mvpTotal=st.mvpAtk+st.mvpMid+st.mvpDef;
@@ -1313,12 +1314,11 @@ function renderSquad(){
     const bH=bs.length?'<span class="badges-inline">'+bs.map(k=>svgA(k,14,'var(--lime)')).join('')+'</span>':'';
     const series=hist[p.name]||[];
     const spark=series.length>=2?sparkline(series,50,20):'<span class="spark-empty">\u2014</span>';
-    const tier=p.tier||tierOfRating(p.ability);
     const peakStr=(p.peak>p.ability+0.4)?'\u2191'+Math.round(p.peak):'';
     return '<div class="prow" onclick="openProfile('+idx+')"><div class="pst '+(p.status==='active'?'a':'i')+'"></div>'
       +'<span class="pnm">'+p.name+bH+'</span>'
-      +'<span class="tpill t'+tier+'">T'+tier+'</span>'
       +'<span class="ratecell"><span class="abil">'+Math.round(p.ability)+'</span>'+(peakStr?'<span class="peak">'+peakStr+'</span>':'')+'</span>'
+      +'<span class="formbadge '+fc+'">'+fv+'</span>'
       +'<span class="sparkwrap">'+spark+'</span>'
       +'</div>';
   }).join('');
@@ -1546,8 +1546,8 @@ function saveConstraint(){let type=segVal('con-type');const t2=document.querySel
 
 // ===== STATS =====
 function setStatTab(t){statTab=t;['ov','pl','h2h','mvp'].forEach(x=>{document.getElementById('st-'+x).classList.toggle('on',x===t);document.getElementById('stat-'+x).style.display=x===t?'block':'none';});renderStats();}
-function setTimeRange(r){timeRange=r;document.getElementById('tr-all').classList.toggle('on',r==='all');document.getElementById('tr-l10').classList.toggle('on',r==='l10');renderStats();}
-function gamesInRange(){const sorted=[...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));return timeRange==='l10'?sorted.slice(-10):sorted;}
+function setTimeRange(r){timeRange=r;document.getElementById('tr-season').classList.toggle('on',r==='season');document.getElementById('tr-career').classList.toggle('on',r==='career');renderStats();}
+function gamesInRange(){return [...games].sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.ts||0)-(b.ts||0));}
 function computeStats(){
   const goal={},assist={},mvp={},fat={},wins={},apps={},mvpByType={};
   players.forEach(p=>{goal[p.name]=0;assist[p.name]=0;mvp[p.name]=0;fat[p.name]=0;wins[p.name]=0;apps[p.name]=0;mvpByType[p.name]={atk:0,mid:0,def:0};});
@@ -1563,9 +1563,10 @@ function computeStats(){
     const all=(g.teamA||[]).concat(g.teamB||[]);all.forEach(n=>{if(apps[n]!==undefined)apps[n]++;});
     const winners=g.sa>g.sb?(g.teamA||[]):g.sb>g.sa?(g.teamB||[]):[];winners.forEach(n=>{if(wins[n]!==undefined)wins[n]++;});
   });
+  if(timeRange==='career'&&typeof CAREER!=='undefined'){players.forEach(p=>{const c=CAREER[p.name];if(!c)return;if(goal[p.name]!==undefined)goal[p.name]+=c.g;if(assist[p.name]!==undefined)assist[p.name]+=c.a;if(wins[p.name]!==undefined)wins[p.name]+=c.w;if(apps[p.name]!==undefined)apps[p.name]+=c.gp;if(mvp[p.name]!==undefined)mvp[p.name]+=(c.mvpA+c.mvpM+c.mvpD);if(mvpByType[p.name]){mvpByType[p.name].atk+=c.mvpA;mvpByType[p.name].mid+=c.mvpM;mvpByType[p.name].def+=c.mvpD;}});}
   return {goal,assist,mvp,fat,wins,apps,mvpByType,links,totalGames:gms.length};
 }
-function renderStats(){document.getElementById('stats-sub').textContent=(timeRange==='l10'?'Last 10 games':'All-time')+' \u00b7 '+games.length+' total';if(statTab==='ov')renderOv();else if(statTab==='pl')renderPl();else if(statTab==='h2h')renderH2H();else renderMVPRace();}
+function renderStats(){document.getElementById('stats-sub').textContent=(timeRange==='career'?'Career':'Current season')+' \u00b7 '+games.length+' game'+(games.length!==1?'s':'')+' this season';if(statTab==='ov')renderOv();else if(statTab==='pl')renderPl();else if(statTab==='h2h')renderH2H();else renderMVPRace();}
 function renderOv(){
   const el=document.getElementById('stat-ov');
   const gms=gamesInRange();
@@ -1790,17 +1791,15 @@ function renderPl(){
   }
 
   // GOALS
-  if(!gms.length){h+=emptyCard('Goals','Log a match to start tracking goals');}
-  else{
+  {
     const e=Object.entries(s.goal).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-    if(!e.length)h+=emptyCard('Goals','No goals recorded yet');
+    if(!e.length)h+=emptyCard('Goals',gms.length?'No goals recorded yet':'Log a match to start tracking goals');
     else{const mx=e[0][1];const rows=e.map(([n,v],i)=>{const pg=s.apps[n]>=3?' <span class="pergame">('+(v/s.apps[n]).toFixed(1)+'/g)</span>':'';return row(i+1,n,v/mx*100,'var(--lime)',v+pg);});h+=lbCard('Goals',rows);}
   }
   // ASSISTS
-  if(!gms.length){h+=emptyCard('Assists','Log a match to start tracking assists');}
-  else{
+  {
     const e=Object.entries(s.assist).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-    if(!e.length)h+=emptyCard('Assists','No assists recorded yet');
+    if(!e.length)h+=emptyCard('Assists',gms.length?'No assists recorded yet':'Log a match to start tracking assists');
     else{const mx=e[0][1];const rows=e.map(([n,v],i)=>{const pg=s.apps[n]>=3?' <span class="pergame">('+(v/s.apps[n]).toFixed(1)+'/g)</span>':'';return row(i+1,n,v/mx*100,'var(--amber)',v+pg);});h+=lbCard('Assists',rows);}
   }
   // (MVP awards card removed from Players page — now shown as Matchday MVPs on Overview)
@@ -2036,12 +2035,27 @@ function renderMVPRace(){
 }
 
 // ===== SETTINGS / DATA =====
-function renderSettings(){renderSeasonInfo();renderCons();renderMatchHistory();}
+function renderSettings(){renderSeasonInfo();renderMatchHistory();}
+function startNewSeason(){
+  if(VIEWER)return;
+  if(!confirm('End this season and start a new one?\\n\\nEvery player season total folds into their career, then ratings reset to new tier seeds based on where they finished this season. This season games are cleared; career totals are kept.'))return;
+  players.forEach(p=>{
+    const s=profileStats(p.name);
+    const c=CAREER[p.name]||{g:0,a:0,gp:0,w:0,mvpA:0,mvpM:0,mvpD:0};
+    CAREER[p.name]={g:c.g+s.g,a:c.a+s.a,gp:c.gp+s.apps,w:c.w+s.wins,mvpA:c.mvpA+s.mvpAtk,mvpM:c.mvpM+s.mvpMid,mvpD:c.mvpD+s.mvpDef};
+    const t=tierOfRating(p.ability), sd=tierFloor(t);
+    p.seed=sd;p.ability=sd;p.peak=sd;p.low=sd;p.tier=t;p.form=0;p.games=0;p.streak=0;
+  });
+  games=[];sessions=[];seasonNum++;
+  try{localStorage.setItem('sqfc4-career',JSON.stringify(CAREER));localStorage.setItem('sqfc4-seasonnum',String(seasonNum));}catch(e){}
+  saveAll();recomputeAllRatings();
+  toast('Season '+seasonNum+' started'); if(typeof renderSettings==='function')renderSettings();
+}
 function renderSeasonInfo(){
   const gc=document.getElementById('season-games'); if(gc)gc.textContent=games.length+' game'+(games.length!==1?'s':'')+' this season';
   const el=document.getElementById('season-info'); if(!el)return;
   const A=(typeof SEASON1_ARCHIVE!=='undefined')?SEASON1_ARCHIVE:null;
-  let h='<div style="font-size:12.5px;color:var(--txt);font-weight:600;margin-bottom:2px;">Season 2 \u00b7 in progress</div>';
+  let h='<div style="font-size:12.5px;color:var(--txt);font-weight:600;margin-bottom:2px;">Season '+seasonNum+' \u00b7 in progress</div>';
   h+='<div style="font-size:11px;color:var(--txt2);line-height:1.6;margin-bottom:12px;">Ratings reset to tier seeds at season start and climb from there. The live data file holds only this season\u2019s games.</div>';
   if(A){
     const aw=A.awards;
